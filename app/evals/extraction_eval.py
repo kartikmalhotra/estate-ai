@@ -196,7 +196,7 @@ class EvalReport:
                 )
                 if str(score.outcome) in entry:
                     entry[str(score.outcome)] += 1
-        rows = []
+        rows: list[dict[str, Any]] = []
         for name, counts in tally.items():
             attempted = counts["correct"] + counts["wrong"] + counts["missed"]
             if attempted < 3:
@@ -209,7 +209,7 @@ class EvalReport:
                     **counts,
                 }
             )
-        return sorted(rows, key=lambda r: r["accuracy"])[:limit]
+        return sorted(rows, key=lambda r: float(r["accuracy"]))[:limit]
 
     def evaluate(self, thresholds: Thresholds) -> list[str]:
         """Return the list of gate failures; empty means pass."""

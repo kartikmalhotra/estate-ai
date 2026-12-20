@@ -116,10 +116,9 @@ def _ocr_image_bytes(data: bytes, page_number: int) -> PageText:
     from PIL import Image
 
     try:
-        image = Image.open(io.BytesIO(data))
+        opened: Any = Image.open(io.BytesIO(data))
         # Tesseract is markedly better on greyscale than on colour scans.
-        if image.mode not in {"L", "RGB"}:
-            image = image.convert("RGB")
+        image = opened if opened.mode in {"L", "RGB"} else opened.convert("RGB")
     except Exception as exc:
         raise DocumentProcessingError(
             f"Page {page_number} could not be read as an image.", code="image_unreadable"

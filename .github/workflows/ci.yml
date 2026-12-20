@@ -35,9 +35,10 @@ jobs:
       - name: Ruff format
         run: ruff format --check app tests scripts
       - name: Mypy
-        # Advisory for now: the codebase is not fully annotated, and a failing
-        # gate that is always red stops being read.
-        continue-on-error: true
+        # Enforced, not advisory. Getting to zero found three real defects:
+        # a possibly-missing organisation dereferenced for a setting, a
+        # channel string passed where the enum was expected, and a function
+        # whose return annotation did not admit the values it returned.
         run: mypy app
 
   test:

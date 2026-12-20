@@ -119,7 +119,8 @@ async def classify_document(
     try:
         payload = parse_json_response(completion.content)
         kind = DocumentKind(str(payload.get("kind", "unknown")))
-        confidence = float(payload.get("confidence", 0.5))
+        raw_confidence = payload.get("confidence")
+        confidence = float(raw_confidence) if raw_confidence is not None else 0.5
     except (LLMContentError, ValueError, TypeError):
         logger.warning("document.classification_unparseable", reply=completion.content[:200])
         return DocumentKind.UNKNOWN, 0.0
@@ -136,11 +137,17 @@ def _field_confidences(evidence: dict[str, Any], filled: set[str]) -> dict[str, 
     scores: dict[str, float] = {}
     for name in filled:
         entry = evidence.get(name) or {}
+        # A quoted field we could not score is treated as weak-but-supported;
+        # an unquoted one as barely supported at all.
+        fallback = 0.4 if entry.get("quote") else 0.25
         raw = entry.get("confidence")
-        try:
-            score = float(raw)
-        except (TypeError, ValueError):
-            score = 0.4 if entry.get("quote") else 0.25
+        if isinstance(raw, bool) or not isinstance(raw, int | float | str):
+            score = fallback
+        else:
+            try:
+                score = float(raw)
+            except ValueError:
+                score = fallback
         scores[name] = max(0.0, min(score, 1.0))
     return scores
 

@@ -11,6 +11,7 @@ from __future__ import annotations
 import datetime as dt
 import uuid
 from typing import Any
+from typing import cast as as_type
 
 from sqlalchemy import Float, case, cast, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -102,22 +103,30 @@ async def spend_summary(
         )
     ).one()
 
-    calls, prompt_tokens, completion_tokens, cached, cost, failures, avg_latency = totals
+    # SQLAlchemy types aggregate results as ``object``; convert once, here,
+    # rather than at each use below.
+    calls = int(as_type(int, totals[0]))
+    prompt_tokens = int(as_type(int, totals[1]))
+    completion_tokens = int(as_type(int, totals[2]))
+    cached = int(as_type(int, totals[3]))
+    cost = float(as_type(float, totals[4]))
+    failures = float(as_type(float, totals[5]))
+    avg_latency = float(as_type(float, totals[6]) or 0.0)
     latencies = list(
         await db.scalars(select(LLMCall.latency_ms).where(*window, LLMCall.success.is_(True)))
     )
 
     return {
         "window": {"since": since.isoformat(), "until": until.isoformat()},
-        "calls": int(calls),
+        "calls": calls,
         "failures": int(failures),
         "failure_rate": round(failures / calls, 4) if calls else 0.0,
-        "prompt_tokens": int(prompt_tokens),
-        "completion_tokens": int(completion_tokens),
-        "cached_tokens": int(cached),
-        "total_tokens": int(prompt_tokens) + int(completion_tokens),
-        "cost_usd": round(float(cost), 4),
-        "mean_latency_ms": int(avg_latency or 0),
+        "prompt_tokens": prompt_tokens,
+        "completion_tokens": completion_tokens,
+        "cached_tokens": cached,
+        "total_tokens": prompt_tokens + completion_tokens,
+        "cost_usd": round(cost, 4),
+        "mean_latency_ms": int(avg_latency),
         "p50_latency_ms": _percentile_latency(latencies, 0.50),
         "p95_latency_ms": _percentile_latency(latencies, 0.95),
         "p99_latency_ms": _percentile_latency(latencies, 0.99),
@@ -153,18 +162,27 @@ async def spend_by(
         )
     ).all()
 
-    return [
-        {
-            "key": str(key),
-            "calls": int(calls),
-            "cost_usd": round(float(cost), 4),
-            "total_tokens": int(tokens),
-            "mean_latency_ms": int(latency or 0),
-            "failures": int(failures),
-            "cost_per_call_usd": round(float(cost) / calls, 6) if calls else 0.0,
-        }
-        for key, calls, cost, tokens, latency, failures in rows
-    ]
+    summary: list[dict[str, Any]] = []
+    for row in rows:
+        # SQLAlchemy types aggregate results as ``object``.
+        key = row[0]
+        calls = int(as_type(int, row[1]))
+        cost = float(as_type(float, row[2]))
+        tokens = int(as_type(int, row[3]))
+        latency = float(as_type(float, row[4]) or 0.0)
+        failures = int(as_type(float, row[5]))
+        summary.append(
+            {
+                "key": str(key),
+                "calls": calls,
+                "cost_usd": round(cost, 4),
+                "total_tokens": tokens,
+                "mean_latency_ms": int(latency),
+                "failures": failures,
+                "cost_per_call_usd": round(cost / calls, 6) if calls else 0.0,
+            }
+        )
+    return summary
 
 
 async def daily_spend(db: AsyncSession, *, days: int = 30) -> list[dict[str, Any]]:
@@ -185,8 +203,12 @@ async def daily_spend(db: AsyncSession, *, days: int = 30) -> list[dict[str, Any
         )
     ).all()
     return [
-        {"date": str(date), "calls": int(calls), "cost_usd": round(float(cost), 4)}
-        for date, calls, cost in rows
+        {
+            "date": str(row[0]),
+            "calls": int(as_type(int, row[1])),
+            "cost_usd": round(float(as_type(float, row[2])), 4),
+        }
+        for row in rows
     ]
 
 
@@ -202,13 +224,12 @@ async def conversation_cost(db: AsyncSession, conversation_id: uuid.UUID) -> dic
             ).where(LLMCall.conversation_id == conversation_id)
         )
     ).one()
-    calls, cost, tokens, latency = row
     return {
         "conversation_id": str(conversation_id),
-        "calls": int(calls),
-        "cost_usd": round(float(cost), 6),
-        "total_tokens": int(tokens),
-        "total_latency_ms": int(latency),
+        "calls": int(row[0]),
+        "cost_usd": round(float(row[1]), 6),
+        "total_tokens": int(row[2]),
+        "total_latency_ms": int(row[3]),
     }
 
 

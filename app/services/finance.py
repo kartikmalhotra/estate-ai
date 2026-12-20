@@ -8,6 +8,7 @@ calls as a tool so every figure it reports is computed, not generated.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Any
 
 
 @dataclass(slots=True)
@@ -121,7 +122,7 @@ def affordable_price(
     tenure_years: int = 20,
     down_payment_available: float = 0.0,
     emi_to_income_ratio: float = 0.5,
-) -> dict[str, float]:
+) -> dict[str, Any]:
     """Invert the EMI formula: the price supported by a given income."""
     if monthly_income <= 0:
         raise ValueError("monthly_income must be positive")

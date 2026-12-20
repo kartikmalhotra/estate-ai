@@ -264,7 +264,7 @@ class CompareListingsTool(Tool[CompareListingsArgs]):
         # and is arithmetic rather than judgement, so compute it here.
         best_value = min(
             (r for r in rows if r.get("price_per_sqft")),
-            key=lambda r: r["price_per_sqft"],
+            key=lambda r: float(r["price_per_sqft"]),  # type: ignore[arg-type]
             default=None,
         )
         note = ""

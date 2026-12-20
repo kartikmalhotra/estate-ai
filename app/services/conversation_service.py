@@ -90,7 +90,7 @@ async def load_history(
     db: AsyncSession, conversation_id: uuid.UUID, *, limit: int = HISTORY_TURNS
 ) -> list[LLMMessage]:
     """Replay recent user and assistant turns in chronological order."""
-    rows = list(
+    rows: list[Message] = list(
         await db.scalars(
             select(Message)
             .where(
@@ -117,10 +117,12 @@ async def cited_references(db: AsyncSession, conversation_id: uuid.UUID) -> set[
     A follow-up question about a listing retrieved three turns ago is
     grounded, so the grounding check needs to know what has been cited before.
     """
-    rows = await db.scalars(
-        select(Message.citations).where(
-            Message.conversation_id == conversation_id,
-            Message.role == MessageRole.ASSISTANT,
+    rows: list[Any] = list(
+        await db.scalars(
+            select(Message.citations).where(
+                Message.conversation_id == conversation_id,
+                Message.role == MessageRole.ASSISTANT,
+            )
         )
     )
     refs: set[str] = set()

@@ -333,6 +333,8 @@ async def calendar_load(
     }
     load: dict[str, dict[str, int]] = {}
     for agent_id, visit_status, count in rows:
-        key = names.get(agent_id, "unassigned")
+        # agent_user_id is nullable: a visit can exist before assignment.
+        key = names.get(agent_id) if agent_id else None
+        key = key or "unassigned"
         load.setdefault(key, {})[str(visit_status)] = int(count)
     return {"window_days": days, "by_agent": load}

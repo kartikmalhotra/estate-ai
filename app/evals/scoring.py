@@ -117,12 +117,14 @@ def values_match(expected: Any, actual: Any, *, field_name: str = "") -> bool:
         return abs(actual_number - expected_number) <= NUMERIC_EPSILON
 
     normaliser = normalise_name if "name" in field_name else normalise_text
-    left, right = normaliser(expected), normaliser(actual)
-    if not left or not right:
-        return left == right
+    expected_text, actual_text = normaliser(expected), normaliser(actual)
+    if not expected_text or not actual_text:
+        return expected_text == actual_text
     # Substring either way: a deed may print the office as "Sub-Registrar,
     # Haveli" where the label says "Sub-Registrar, Haveli, Pune".
-    return left == right or left in right or right in left
+    return (
+        expected_text == actual_text or expected_text in actual_text or actual_text in expected_text
+    )
 
 
 def classify_field(expected: Any, actual: Any, *, field_name: str = "") -> Outcome:

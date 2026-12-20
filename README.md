@@ -47,7 +47,7 @@ configuration change, not a code change.
 | REST API | 48 operations, two credential types |
 | Background worker | Document processing, reminders, re-engagement |
 
-81 tests, no external services required to run them.
+118 tests, no external services required to run them. mypy is clean and enforced.
 
 ---
 
@@ -375,8 +375,9 @@ deployment can be compared against the API on throughput.
 ## Testing
 
 ```sh
-pytest                      # 81 tests, no services needed
+pytest                      # 118 tests, no services needed
 pytest --cov=app
+mypy app                    # enforced in CI, zero errors
 python scripts/verify_rls.py   # needs PostgreSQL
 ```
 
@@ -467,5 +468,3 @@ is what makes a prompt or model change measurable.
   is live means querying the state authority's portal.
 - **Red-flag severities are not legal advice.** They are the questions a
   buyer's advocate would ask, surfaced early.
-- **mypy is advisory in CI.** The codebase is not fully annotated; the gate is
-  `continue-on-error` rather than permanently red and ignored.

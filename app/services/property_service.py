@@ -165,7 +165,7 @@ async def search_properties(
         stmt = stmt.order_by(Property.price.asc(), Property.created_at.desc())
 
     result = await db.execute(stmt.limit(fetch))
-    listings = list(result.scalars().unique())
+    listings: list[Property] = list(result.scalars().unique())
 
     if filters.amenities:
         listings = [p for p in listings if _matches_amenities(p, filters.amenities)]

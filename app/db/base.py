@@ -87,8 +87,10 @@ class TenantScoped:
         ``TimestampMixin`` for the ``created_at`` half of the index.
         """
         # Most reads are "this tenant's rows, newest first".
+        # __tablename__ is defined on the concrete model, not on this mixin.
+        table_name = cls.__tablename__  # type: ignore[attr-defined]
         return (
-            Index(f"ix_{cls.__tablename__}_org_created", "org_id", "created_at"),
+            Index(f"ix_{table_name}_org_created", "org_id", "created_at"),
             *getattr(cls, "__extra_table_args__", ()),
         )
 

@@ -20,12 +20,19 @@ from app.agents.tools.registry import Citation, Tool, ToolContext, ToolOutcome
 from app.core.errors import AppError
 from app.core.logging import get_logger
 from app.models import Appointment, Conversation, Lead, Organization
-from app.models.enums import ConversationStatus, LeadStatus
+from app.models.enums import Channel, ConversationStatus, LeadStatus
 from app.services.lead_service import apply_score, record_activity, update_requirement
 from app.services.property_service import get_property_by_reference
 from app.services.scheduling_service import book_visit, find_available_slots, org_timezone
 
 logger = get_logger(__name__)
+
+
+def _as_channel(value: str) -> Channel:
+    try:
+        return Channel(value)
+    except ValueError:
+        return Channel.WEB
 
 
 async def _load_lead(ctx: ToolContext) -> Lead | None:
@@ -106,9 +113,9 @@ class UpdateLeadRequirementTool(Tool[UpdateRequirementArgs]):
             )
 
         score = apply_score(lead)
-        threshold = int(
-            ((await _load_org(ctx)).settings or {}).get("qualified_score_threshold", 60)
-        )
+        organization = await _load_org(ctx)
+        settings = (organization.settings or {}) if organization else {}
+        threshold = int(settings.get("qualified_score_threshold", 60))
         if score >= threshold and lead.status in {LeadStatus.NEW, LeadStatus.CONTACTED}:
             lead.status = LeadStatus.QUALIFIED
 
@@ -269,7 +276,9 @@ class BookVisitTool(Tool[BookVisitArgs]):
                 agent_user_id=agent_id,
                 property_id=listing.id if listing else None,
                 conversation_id=ctx.conversation_id,
-                channel=ctx.channel,
+                # ToolContext carries the channel as a plain string because it
+                # crosses a JSON boundary; the column wants the enum.
+                channel=_as_channel(ctx.channel),
                 notes=args.notes,
             )
         except AppError as exc:
