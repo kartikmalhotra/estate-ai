@@ -22,7 +22,14 @@ jobs:
         with:
           enable-cache: true
       - name: Install
-        run: uv pip install --system -e ".[dev]"
+        # A virtualenv, not --system: the runner's system Python is
+        # externally managed (PEP 668) and uv refuses to install into it.
+        # Putting .venv/bin on PATH makes python, pytest, ruff and alembic
+        # resolve to it in every later step.
+        run: |
+          uv venv --python "${PYTHON_VERSION}" .venv
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+          uv pip install -e ".[dev]"
       - name: Ruff
         run: ruff check app tests scripts
       - name: Ruff format
@@ -42,7 +49,14 @@ jobs:
         with:
           enable-cache: true
       - name: Install
-        run: uv pip install --system -e ".[dev]"
+        # A virtualenv, not --system: the runner's system Python is
+        # externally managed (PEP 668) and uv refuses to install into it.
+        # Putting .venv/bin on PATH makes python, pytest, ruff and alembic
+        # resolve to it in every later step.
+        run: |
+          uv venv --python "${PYTHON_VERSION}" .venv
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+          uv pip install -e ".[dev]"
       - name: Install tesseract
         # The OCR tests exercise the real engine rather than a mock.
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng
@@ -78,7 +92,14 @@ jobs:
         with:
           enable-cache: true
       - name: Install
-        run: uv pip install --system -e ".[dev]"
+        # A virtualenv, not --system: the runner's system Python is
+        # externally managed (PEP 668) and uv refuses to install into it.
+        # Putting .venv/bin on PATH makes python, pytest, ruff and alembic
+        # resolve to it in every later step.
+        run: |
+          uv venv --python "${PYTHON_VERSION}" .venv
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+          uv pip install -e ".[dev]"
       - name: Create the least-privilege application role
         # Without it the row-level security policies have nothing to apply to.
         run: psql "postgresql://estate:estate@127.0.0.1:5432/estate" -f scripts/db/01_app_role.sql
