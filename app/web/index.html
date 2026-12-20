@@ -13,8 +13,8 @@
 <body>
   <header class="topbar">
     <a class="brand" href="/" aria-label="Haven home"><span class="brand-mark">h.</span><span>haven<span class="brand-dot">.</span></span></a>
-    <nav class="nav-links" aria-label="Main navigation"><a class="active" href="#discover">Discover</a><a href="#homes">Homes</a><a href="#how">How it works</a></nav>
-    <a class="top-cta" href="#assistant">Talk to an advisor <span>↗</span></a>
+    <nav class="nav-links" aria-label="Main navigation"><a class="active" href="#discover">Discover</a><a href="#homes">Homes</a><a href="#platform">Platform tour</a></nav>
+    <a class="top-cta" href="#platform">See what’s built <span>↗</span></a>
     <button class="menu-toggle" aria-label="Toggle navigation">☰</button>
   </header>
 
@@ -53,6 +53,58 @@
         </div>
         <div class="results-panel" id="homes"><div class="results-head"><div><span class="section-kicker">A FEW PLACES TO START</span><h3 id="results-title">Places with potential</h3></div><button class="view-all" id="refresh-listings">Refresh listings <span>↻</span></button></div><div class="listing-grid" id="listing-grid"><div class="empty-state"><span>⌂</span><strong>Your next chapter starts here.</strong><p>Tell our advisor what you’re looking for to see matching places.</p></div></div></div>
       </div>
+    </section>
+    <section class="platform-section" id="platform">
+      <div class="platform-heading">
+        <div><span class="section-kicker">MORE THAN A PROPERTY CHATBOT</span><h2>One assistant.<br>A lot more <em>behind it.</em></h2></div>
+        <p>Here’s what Estate AI already does for buyers and brokerage teams, and where each capability lives today.</p>
+      </div>
+      <div class="platform-grid">
+        <article class="platform-card platform-card-featured">
+          <div class="platform-card-top"><span class="platform-icon">✳</span><span class="build-status status-demo">IN THE WEB DEMO</span></div>
+          <h3>Buyer assistant</h3>
+          <p>Search and compare real listings in a natural conversation. Ask about affordability or EMI, then refine your needs as you go.</p>
+          <div class="platform-detail"><span>Grounded in the brokerage catalogue</span><span>Tools for search, compare & finance</span></div>
+          <span class="platform-route">/v1/chat</span>
+        </article>
+        <article class="platform-card">
+          <div class="platform-card-top"><span class="platform-icon">◎</span><span class="build-status status-api">API BUILT</span></div>
+          <h3>Lead qualification</h3>
+          <p>The qualifier gathers budget, location, purpose, and timeline; records consent; scores and assigns the lead for follow-up.</p>
+          <div class="platform-detail"><span>Conversation history & lead activity</span><span>Consent-aware contact workflow</span></div>
+          <span class="platform-route">/v1/chat/qualify · /v1/leads</span>
+        </article>
+        <article class="platform-card">
+          <div class="platform-card-top"><span class="platform-icon">◷</span><span class="build-status status-api">API BUILT</span></div>
+          <h3>Site visit scheduling</h3>
+          <p>Find available times, book a visit, and reschedule or cancel it. The scheduler checks working hours, conflicts, and travel buffers.</p>
+          <div class="platform-detail"><span>Agent availability rules</span><span>Double-booking protection</span></div>
+          <span class="platform-route">/v1/appointments</span>
+        </article>
+        <article class="platform-card">
+          <div class="platform-card-top"><span class="platform-icon">▤</span><span class="build-status status-api">API + WORKER</span></div>
+          <h3>Document intelligence</h3>
+          <p>Upload deeds, leases, and RERA certificates. OCR and extraction return structured fields, page evidence, confidence, and review flags.</p>
+          <div class="platform-detail"><span>Rule checks for document red flags</span><span>Human corrections retained for review</span></div>
+          <span class="platform-route">/v1/documents</span>
+        </article>
+        <article class="platform-card">
+          <div class="platform-card-top"><span class="platform-icon">⌂</span><span class="build-status status-core">PLATFORM CORE</span></div>
+          <h3>Brokerage workspace APIs</h3>
+          <p>Listings, staff accounts, roles, API keys, and tenant-scoped data access are built for multiple brokerages.</p>
+          <div class="platform-detail"><span>Tenant scoping in the ORM</span><span>PostgreSQL row-level security</span></div>
+          <span class="platform-route">/v1/auth · /v1/properties</span>
+        </article>
+        <article class="platform-card">
+          <div class="platform-card-top"><span class="platform-icon">↗</span><span class="build-status status-api">API BUILT</span></div>
+          <h3>Quality & cost insights</h3>
+          <p>Track model usage, latency, failures, document review load, and assistant grounding through brokerage dashboard endpoints.</p>
+          <div class="platform-detail"><span>Per-call model telemetry</span><span>Evaluation gates in CI</span></div>
+          <span class="platform-route">/v1/dashboard</span>
+        </article>
+      </div>
+      <div class="platform-footnote"><span>●</span><p><strong>What you’re viewing now:</strong> the buyer-facing web demo. Lead, scheduling, document, and brokerage operations are implemented as authenticated APIs and background jobs; a staff dashboard UI is not part of this page yet.</p></div>
+      <div class="model-ribbon"><span class="model-spark">✦</span><div><small>LOCAL MODEL CONFIGURED</small><strong>Ollama <i>·</i> Qwen 2.5 7B</strong></div><span class="model-separator"></span><div><small>LISTING EMBEDDINGS</small><strong>nomic-embed-text</strong></div><span class="model-note">Your data stays on your setup.</span></div>
     </section>
     <section class="closing" id="how"><div class="closing-flower">✳</div><span class="section-kicker">A LITTLE LESS SEARCH. A LOT MORE HOME.</span><h2>The right place is<br>out there. <em>Let’s find it.</em></h2><a class="button button-light" href="#assistant">Start a conversation <span>↗</span></a></section>
   </main>

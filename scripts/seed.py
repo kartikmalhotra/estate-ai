@@ -445,7 +445,7 @@ LEADS: list[dict] = [
 ]
 
 
-async def seed(slug: str, name: str, city: str) -> None:
+async def seed(slug: str, name: str, city: str, rotate_widget_key: bool = False) -> None:
     # Creating or finding a tenant is cross-tenant by definition.
     async with platform_session() as session:
         org = await session.scalar(select(Organization).where(Organization.slug == slug))
@@ -578,7 +578,9 @@ async def seed(slug: str, name: str, city: str) -> None:
             # --- A public API key for the chat widget ----------------------
             existing_key = await session.scalar(select(ApiKey).where(ApiKey.name == "demo-widget"))
             plaintext = None
-            if existing_key is None:
+            if existing_key is None or rotate_widget_key:
+                if existing_key is not None:
+                    existing_key.revoked_at = dt.datetime.now(dt.UTC)
                 plaintext, prefix, key_hash = generate_api_key()
                 session.add(
                     ApiKey(
@@ -607,8 +609,13 @@ def main() -> None:
     parser.add_argument("--slug", default="acme-realty")
     parser.add_argument("--name", default="Acme Realty")
     parser.add_argument("--city", default="Pune")
+    parser.add_argument(
+        "--rotate-widget-key",
+        action="store_true",
+        help="Revoke the existing demo widget key and print a fresh one.",
+    )
     args = parser.parse_args()
-    asyncio.run(seed(args.slug, args.name, args.city))
+    asyncio.run(seed(args.slug, args.name, args.city, args.rotate_widget_key))
 
 
 if __name__ == "__main__":

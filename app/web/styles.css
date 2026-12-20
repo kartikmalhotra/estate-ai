@@ -105,3 +105,188 @@
   border-color: rgba(176, 94, 60, 0.55);
   background: #fdf6f2;
 }
+
+.platform-section {
+  padding: 98px max(7.5%, calc((100vw - 1180px) / 2)) 92px;
+  background: #f7f6f1;
+}
+
+.platform-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 40px;
+  margin: 0 auto 34px;
+  max-width: 1180px;
+}
+
+.platform-heading h2 {
+  margin: 12px 0 0;
+  color: #263a32;
+  font: 500 clamp(34px, 4vw, 49px)/1.13 'Playfair Display', Georgia, serif;
+  letter-spacing: -1.2px;
+}
+
+.platform-heading > p {
+  max-width: 360px;
+  margin: 0 0 5px;
+  color: #737a73;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.platform-grid {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.platform-card {
+  min-height: 266px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 21px 21px 19px;
+  border: 1px solid #e5e5dd;
+  background: #fff;
+}
+
+.platform-card-featured {
+  background: #304b3e;
+  border-color: #304b3e;
+  color: #f7f6f1;
+}
+
+.platform-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.platform-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #eef0e9;
+  color: #415b49;
+  font-size: 18px;
+}
+
+.platform-card-featured .platform-icon {
+  background: #496554;
+  color: #f0b28e;
+}
+
+.build-status {
+  padding: 6px 8px;
+  color: #637065;
+  background: #f2f3ed;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .9px;
+  white-space: nowrap;
+}
+
+.status-demo { color: #f3c6a8; background: #405d4b; }
+.status-api { color: #68745f; }
+.status-core { color: #aa7054; background: #fbf0e9; }
+
+.platform-card h3 {
+  margin: 20px 0 8px;
+  font: 500 21px/1.2 'Playfair Display', Georgia, serif;
+  letter-spacing: -.2px;
+}
+
+.platform-card > p {
+  margin: 0 0 16px;
+  color: #737a73;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.platform-card-featured > p { color: #d4ded2; }
+
+.platform-detail {
+  display: grid;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid #eeeee9;
+  color: #657267;
+  font-size: 9px;
+}
+
+.platform-card-featured .platform-detail {
+  border-color: #ffffff27;
+  color: #d4ded2;
+}
+
+.platform-detail span::before {
+  content: '↗';
+  margin-right: 7px;
+  color: #c97857;
+}
+
+.platform-route {
+  margin-top: 11px;
+  color: #a0a69e;
+  font: 8px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.platform-card-featured .platform-route { color: #b7c5b8; }
+
+.platform-footnote {
+  max-width: 1180px;
+  margin: 18px auto 0;
+  padding: 15px 17px;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  background: #efeee8;
+  color: #6e766d;
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.platform-footnote > span { color: #c97857; font-size: 12px; }
+.platform-footnote p { margin: 0; }
+.platform-footnote strong { color: #34483b; }
+
+.model-ribbon {
+  max-width: 1180px;
+  min-height: 78px;
+  margin: 12px auto 0;
+  padding: 15px 19px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: #e9ebe3;
+}
+
+.model-spark { color: #c97857; font-size: 20px; }
+.model-ribbon > div { display: grid; gap: 5px; }
+.model-ribbon small { color: #81897f; font-size: 8px; font-weight: 700; letter-spacing: 1.2px; }
+.model-ribbon strong { color: #314b3d; font-size: 11px; }
+.model-ribbon i { padding: 0 4px; color: #c97857; font-style: normal; }
+.model-separator { height: 33px; width: 1px; background: #d2d6cc; }
+.model-note { margin-left: auto; color: #7a8479; font-size: 9px; }
+
+@media (max-width: 850px) {
+  .platform-section { padding-left: 5%; padding-right: 5%; }
+  .platform-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+  .platform-section { padding: 65px 6% 64px; }
+  .platform-heading { display: block; margin-bottom: 25px; }
+  .platform-heading > p { margin-top: 12px; }
+  .platform-grid { grid-template-columns: 1fr; }
+  .platform-card { min-height: 235px; }
+  .model-ribbon { align-items: flex-start; flex-wrap: wrap; gap: 13px; }
+  .model-note { flex-basis: 100%; margin-left: 37px; }
+}
