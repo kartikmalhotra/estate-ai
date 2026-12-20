@@ -26,7 +26,6 @@ os.environ.update(
     DOCUMENT_STORAGE_DIR=str(_TMP_DIR / "documents"),
 )
 
-import pytest  # noqa: E402
 import pytest_asyncio  # noqa: E402
 from sqlalchemy.ext.asyncio import AsyncSession  # noqa: E402
 

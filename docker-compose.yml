@@ -1,0 +1,67 @@
+# Local development stack. Production deploys the api/worker images against
+# managed Postgres and Redis; the service definitions stay the same shape.
+name: estate-ai
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: estate
+      POSTGRES_PASSWORD: estate
+      POSTGRES_DB: estate
+    ports: ["55432:5432"]  # high port: brew postgres squats on 5432/5433
+    volumes:
+      - "pgdata:/var/lib/postgresql/data"
+      # Creates the least-privilege estate_app role on first init, so RLS
+      # actually engages for the API and worker.
+      - "./scripts/db:/docker-entrypoint-initdb.d:ro"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U estate -d estate"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["56379:6379"]
+    volumes: ["redisdata:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: {context: ., target: runtime}
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment: &app_env
+      ENVIRONMENT: local
+      # Connects as the non-superuser role; RLS does not apply to owners.
+      DATABASE_URL: postgresql+asyncpg://estate_app:estate_app@db:5432/estate
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY: ${SECRET_KEY:-dev-only-secret-change-me}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-anthropic}
+      # host.docker.internal reaches an Ollama or vLLM server on the host.
+      OPENAI_COMPAT_BASE_URL: ${OPENAI_COMPAT_BASE_URL:-http://host.docker.internal:11434/v1}
+      OPENAI_COMPAT_MODEL: ${OPENAI_COMPAT_MODEL:-qwen3.5:9b}
+      LOG_JSON: "true"
+    ports: ["8000:8000"]
+    volumes: ["./storage:/srv/storage"]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+
+  worker:
+    build: {context: ., target: runtime}
+    command: ["arq", "app.workers.queue.WorkerSettings"]
+    environment: *app_env
+    volumes: ["./storage:/srv/storage"]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+
+volumes:
+  pgdata:
+  redisdata:

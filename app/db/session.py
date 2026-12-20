@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from app.core.config import settings
-from app.core.context import current_org_id
+from app.core.context import current_org_id, unscoped
 
 _engine: AsyncEngine | None = None
 _session_factory: async_sessionmaker[AsyncSession] | None = None
@@ -94,6 +94,34 @@ async def session_scope() -> AsyncIterator[AsyncSession]:
         except Exception:
             await session.rollback()
             raise
+
+
+@asynccontextmanager
+async def platform_session() -> AsyncIterator[AsyncSession]:
+    """A session that deliberately spans every tenant.
+
+    Used by the background worker, which scans due work across all tenants in
+    one query, and by platform reporting. It lifts both guards at once — the
+    ORM filter via ``unscoped()`` and the database policies via the
+    ``app.bypass_rls`` setting — because lifting only one would silently
+    return nothing and look like "no work to do".
+
+    Everything inside must scope by hand. Prefer ``session_scope`` with
+    ``acting_as`` whenever the tenant is known.
+    """
+    factory = get_session_factory()
+    async with factory() as session:
+        if settings.is_postgres:
+            # Session-level, not transaction-local: the worker commits between
+            # units of work and must stay unscoped across them.
+            await session.execute(text("SELECT set_config('app.bypass_rls', 'on', false)"))
+        with unscoped():
+            try:
+                yield session
+                await session.commit()
+            except Exception:
+                await session.rollback()
+                raise
 
 
 async def dispose_engine() -> None:

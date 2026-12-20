@@ -1,101 +1,87 @@
+"""Application entry point."""
+
+from __future__ import annotations
+
 from contextlib import asynccontextmanager
-from typing import Annotated, Optional
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
-from sqlalchemy.orm import Session
 
-from app.agent.orchestrator import LocalLLMUnavailable, handle_message
-from app.agent.tools import get_property_details, property_to_dict, search_properties
-from app.database import Base, SessionLocal, engine
-from app.models import Property
+from app import __version__
+from app.api.errors import register_exception_handlers
+from app.api.middleware import AccessLogMiddleware, RequestContextMiddleware
+from app.api.v1 import health
+from app.core.config import settings
+from app.core.logging import configure_logging, get_logger
+from app.db.session import dispose_engine
+from app.llm.gateway import close_providers
+
+WEB_DIR = Path(__file__).resolve().parent / "web"
+logger = get_logger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    Base.metadata.create_all(bind=engine)
-    yield
-
-
-app = FastAPI(title="Estate AI", description="Property listings and a conversational property search agent.", version="0.1.0", lifespan=lifespan)
-WEB_DIR = Path(__file__).resolve().parent / "web"
-
-
-def get_db():
-    db = SessionLocal()
+    configure_logging()
+    logger.info(
+        "service.starting",
+        version=__version__,
+        environment=settings.environment,
+        llm_provider=settings.llm_provider,
+        database="postgresql" if settings.is_postgres else "sqlite",
+    )
+    settings.document_storage_dir.mkdir(parents=True, exist_ok=True)
     try:
-        yield db
+        yield
     finally:
-        db.close()
+        # Schema changes are applied by Alembic, never on startup: two
+        # instances booting at once would race to create the same tables.
+        await close_providers()
+        await dispose_engine()
+        logger.info("service.stopped")
 
 
-Db = Annotated[Session, Depends(get_db)]
+def create_app() -> FastAPI:
+    app = FastAPI(
+        title="Estate AI",
+        description=(
+            "Multi-tenant real estate intelligence: document extraction, "
+            "buyer assistant, lead qualification and site-visit booking."
+        ),
+        version=__version__,
+        lifespan=lifespan,
+        docs_url="/docs" if settings.environment != "production" else None,
+        redoc_url=None,
+    )
+
+    # Outermost first: the request id must exist before anything logs.
+    app.add_middleware(AccessLogMiddleware)
+    app.add_middleware(RequestContextMiddleware)
+    if settings.cors_origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=settings.cors_origins,
+            allow_credentials=True,
+            allow_methods=["*"],
+            allow_headers=["*"],
+            expose_headers=["x-request-id"],
+        )
+
+    register_exception_handlers(app)
+    app.include_router(health.router)
+
+    if WEB_DIR.is_dir():
+        @app.get("/", include_in_schema=False)
+        async def home() -> FileResponse:
+            return FileResponse(WEB_DIR / "index.html")
+
+        # Mounted last so it cannot shadow an API route.
+        app.mount("/", StaticFiles(directory=WEB_DIR), name="web")
+
+    return app
 
 
-class PropertyCreate(BaseModel):
-    title: str = Field(min_length=1, max_length=200)
-    location: str = Field(min_length=1, max_length=200)
-    property_type: str = Field(default="residential", max_length=80)
-    price: float = Field(gt=0)
-    bedrooms: int = Field(ge=0)
-    bathrooms: int = Field(ge=0)
-    area_sqft: float = Field(gt=0)
-    description: str = ""
-    available: bool = True
-
-
-class ChatRequest(BaseModel):
-    message: str = Field(min_length=1, max_length=2000)
-    history: list[dict[str, str]] = Field(default_factory=list, max_length=12)
-
-
-@app.get("/health")
-def health():
-    return {"status": "ok"}
-
-
-@app.post("/properties", status_code=201)
-def create_property(payload: PropertyCreate, db: Db):
-    property = Property(**payload.model_dump())
-    db.add(property)
-    db.commit()
-    db.refresh(property)
-    return property_to_dict(property)
-
-
-@app.get("/properties")
-def list_properties(
-    db: Db,
-    location: Optional[str] = None,
-    max_budget: Optional[float] = Query(default=None, gt=0),
-    bedrooms: Optional[int] = Query(default=None, ge=0),
-    property_type: Optional[str] = None,
-):
-    return search_properties(db, location, max_budget, bedrooms, property_type)
-
-
-@app.get("/properties/{property_id}")
-def property_details(property_id: int, db: Db):
-    property = get_property_details(db, property_id)
-    if property is None:
-        raise HTTPException(status_code=404, detail="Property not found")
-    return property
-
-
-@app.post("/chat")
-def chat(request: ChatRequest, db: Db):
-    try:
-        return handle_message(db, request.message, request.history)
-    except LocalLLMUnavailable as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
-
-
-@app.get("/")
-def home():
-    return FileResponse(WEB_DIR / "index.html")
-
-
-app.mount("/", StaticFiles(directory=WEB_DIR), name="web-assets")
+app = create_app()

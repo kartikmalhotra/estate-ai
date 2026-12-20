@@ -5,10 +5,10 @@ from __future__ import annotations
 import secrets
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field, field_validator, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 
@@ -36,7 +36,9 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_ttl_seconds: int = 60 * 30
     refresh_token_ttl_seconds: int = 60 * 60 * 24 * 14
-    cors_origins: list[str] = Field(default_factory=list)
+    # NoDecode: pydantic-settings would otherwise require JSON in the env
+    # file, and a comma-separated list is what people actually write.
+    cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
 
     # --- Storage -----------------------------------------------------------
     database_url: str = f"sqlite+aiosqlite:///{ROOT_DIR / 'estate.db'}"
@@ -78,6 +80,20 @@ class Settings(BaseSettings):
     rate_limit_enabled: bool = True
     rate_limit_chat_per_minute: int = 20
     rate_limit_api_per_minute: int = 240
+
+    @field_validator(
+        "llm_fallback_provider", "anthropic_api_key", "tesseract_cmd", mode="before"
+    )
+    @classmethod
+    def _blank_is_unset(cls, value: object) -> object:
+        """Treat an empty env var as absent.
+
+        ``KEY=`` in a .env file is how people disable a setting, and it should
+        not fail validation as the empty string.
+        """
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
 
     @field_validator("cors_origins", mode="before")
     @classmethod
@@ -122,8 +138,8 @@ class Settings(BaseSettings):
 
     @property
     def sync_database_url(self) -> str:
-        """Alembic runs migrations synchronously."""
-        return self.database_url.replace("+asyncpg", "").replace("+aiosqlite", "")
+        """Alembic runs migrations synchronously, so swap in a sync driver."""
+        return self.database_url.replace("+asyncpg", "+psycopg").replace("+aiosqlite", "")
 
     @property
     def vector_search_available(self) -> bool:
