@@ -13,7 +13,7 @@ from app.api.deps import CurrentOrg, Db, RequireAgent, RequireManager
 from app.core.errors import ConflictError, NotFoundError, ValidationError
 from app.core.logging import get_logger
 from app.models import AgentAvailability, Appointment, Lead, User
-from app.models.enums import AppointmentStatus, UserRole
+from app.models.enums import AppointmentStatus
 from app.schemas.appointment import (
     AppointmentCancel,
     AppointmentCreate,
@@ -26,6 +26,7 @@ from app.schemas.appointment import (
 from app.schemas.common import Message
 from app.services.lead_service import record_activity
 from app.services.scheduling_service import (
+    VISIT_CAPABLE_ROLES,
     book_visit,
     cancel_visit,
     find_available_slots,
@@ -299,13 +300,14 @@ async def set_availability_rules(
         for user in await db.scalars(
             select(User).where(
                 User.id.in_(user_ids),
-                User.role.in_([UserRole.AGENT, UserRole.MANAGER]),
+                User.role.in_(VISIT_CAPABLE_ROLES),
             )
         )
     }
     if missing := user_ids - known:
         raise NotFoundError(
-            f"Not agents of this organisation: {', '.join(str(u) for u in missing)}",
+            f"Not bookable users of this organisation: "
+            f"{', '.join(str(u) for u in missing)}",
             code="unknown_agents",
         )
 

@@ -24,6 +24,18 @@ from app.core.logging import get_logger
 from app.models import AgentAvailability, Appointment, Lead, Organization, User
 from app.models.enums import AppointmentStatus, Channel, LeadStatus, UserRole
 
+# Anyone except a read-only viewer may be booked for a visit. In a small
+# brokerage the owner does viewings too, and excluding admins and owners by
+# role meant their configured working hours were silently ignored. What
+# actually decides whether someone takes visits is whether they have
+# availability rules, which is an explicit act.
+VISIT_CAPABLE_ROLES = (
+    UserRole.AGENT,
+    UserRole.MANAGER,
+    UserRole.ADMIN,
+    UserRole.OWNER,
+)
+
 logger = get_logger(__name__)
 
 DEFAULT_VISIT_MINUTES = 45
@@ -71,7 +83,7 @@ def _overlaps(
 async def _load_agents(db: AsyncSession, agent_user_id: uuid.UUID | None) -> list[User]:
     stmt = select(User).where(
         User.is_active.is_(True),
-        User.role.in_([UserRole.AGENT, UserRole.MANAGER]),
+        User.role.in_(VISIT_CAPABLE_ROLES),
     )
     if agent_user_id:
         stmt = stmt.where(User.id == agent_user_id)

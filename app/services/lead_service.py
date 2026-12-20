@@ -29,6 +29,15 @@ from app.models.enums import (
 
 logger = get_logger(__name__)
 
+# Who a lead may be assigned to. Viewers are excluded; everyone else can own a
+# lead, because a two-person brokerage has no dedicated agent role.
+ASSIGNABLE_ROLES = (
+    UserRole.AGENT,
+    UserRole.MANAGER,
+    UserRole.ADMIN,
+    UserRole.OWNER,
+)
+
 
 @dataclass(frozen=True, slots=True)
 class ScoreWeights:
@@ -329,7 +338,7 @@ async def next_assignee(db: AsyncSession, org_id: uuid.UUID) -> User | None:
         await db.scalars(
             select(User).where(
                 User.is_active.is_(True),
-                User.role.in_([UserRole.AGENT, UserRole.MANAGER]),
+                User.role.in_(ASSIGNABLE_ROLES),
             )
         )
     )
