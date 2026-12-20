@@ -26,6 +26,7 @@ os.environ.update(
     DOCUMENT_STORAGE_DIR=str(_TMP_DIR / "documents"),
 )
 
+import httpx  # noqa: E402
 import pytest_asyncio  # noqa: E402
 from sqlalchemy.ext.asyncio import AsyncSession  # noqa: E402
 
@@ -112,7 +113,7 @@ def _make_user(org: Organization, email: str, role: UserRole) -> User:
 @pytest_asyncio.fixture
 async def user_a(db: AsyncSession, org_a: Organization) -> User:
     with context.acting_as(org_a.id):
-        user = _make_user(org_a, "agent@acme-realty.test", UserRole.ADMIN)
+        user = _make_user(org_a, "agent@acmerealty.in", UserRole.ADMIN)
         db.add(user)
         await db.commit()
     return user
@@ -121,7 +122,7 @@ async def user_a(db: AsyncSession, org_a: Organization) -> User:
 @pytest_asyncio.fixture
 async def user_b(db: AsyncSession, org_b: Organization) -> User:
     with context.acting_as(org_b.id):
-        user = _make_user(org_b, "agent@rival-homes.test", UserRole.ADMIN)
+        user = _make_user(org_b, "agent@rivalhomes.in", UserRole.ADMIN)
         db.add(user)
         await db.commit()
     return user
@@ -149,3 +150,64 @@ def make_property(org: Organization, ref: str, **overrides) -> Property:
         search_document=f"Listing {ref} Pune Baner",
     )
     return Property(**{**defaults, **overrides})
+
+
+# --- HTTP client -----------------------------------------------------------
+
+
+@pytest_asyncio.fixture
+async def app(_schema):
+    """The real application, with its own DB dependency pointed at the test engine."""
+    from app.api.deps import reset_gateway
+    from app.main import create_app
+
+    reset_gateway()
+    application = create_app()
+    yield application
+    reset_gateway()
+
+
+@pytest_asyncio.fixture
+async def client(app) -> httpx.AsyncClient:
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://estate.test") as http:
+        yield http
+
+
+@pytest_asyncio.fixture
+async def api_key_for(db):
+    """Mint a usable API key for an organisation, returning the plaintext."""
+    from app.core.security import generate_api_key
+    from app.models import ApiKey
+
+    async def _make(org, *, scopes: list[str] | None = None) -> str:
+        secret, prefix, key_hash = generate_api_key()
+        with context.acting_as(org.id):
+            db.add(
+                ApiKey(
+                    org_id=org.id,
+                    name="test-key",
+                    prefix=prefix,
+                    key_hash=key_hash,
+                    scopes=scopes if scopes is not None else ["chat:write", "properties:read"],
+                )
+            )
+            await db.commit()
+        return secret
+
+    return _make
+
+
+@pytest_asyncio.fixture
+async def login(client):
+    """Sign in and return the bearer headers."""
+
+    async def _login(org_slug: str, email: str, password: str = "Sup3r-Secret-Pass!") -> dict:
+        response = await client.post(
+            "/v1/auth/login",
+            json={"org_slug": org_slug, "email": email, "password": password},
+        )
+        assert response.status_code == 200, response.text
+        return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+    return _login

@@ -62,10 +62,12 @@ select = ["E", "F", "I", "N", "UP", "B", "SIM", "ASYNC", "S", "RUF"]
 ignore = ["S101", "B008"]
 
 [tool.ruff.lint.per-file-ignores]
-# "token_type" is a discriminator between access/refresh, not a credential.
+# "token_type"/"bearer" are OAuth discriminators, not credentials.
 "app/core/security.py" = ["S105", "S106", "S107"]
+"app/schemas/auth.py" = ["S105"]
+"app/api/v1/auth.py" = ["S105", "S106"]
 # S608: table names come from our own metadata, not from input.
-"tests/*" = ["S105", "S106", "S311", "S608"]
+"tests/*" = ["S105", "S106", "S107", "S311", "S608"]
 "scripts/*" = ["S311", "S105", "S106"]
 
 [tool.pytest.ini_options]

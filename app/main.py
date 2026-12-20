@@ -13,7 +13,17 @@ from fastapi.staticfiles import StaticFiles
 from app import __version__
 from app.api.errors import register_exception_handlers
 from app.api.middleware import AccessLogMiddleware, RequestContextMiddleware
-from app.api.v1 import health
+from app.api.rate_limit import close_redis
+from app.api.v1 import (
+    appointments,
+    auth,
+    chat,
+    dashboard,
+    documents,
+    health,
+    leads,
+    properties,
+)
 from app.core.config import settings
 from app.core.logging import configure_logging, get_logger
 from app.db.session import dispose_engine
@@ -40,6 +50,7 @@ async def lifespan(_app: FastAPI):
         # Schema changes are applied by Alembic, never on startup: two
         # instances booting at once would race to create the same tables.
         await close_providers()
+        await close_redis()
         await dispose_engine()
         logger.info("service.stopped")
 
@@ -71,7 +82,10 @@ def create_app() -> FastAPI:
         )
 
     register_exception_handlers(app)
+
     app.include_router(health.router)
+    for module in (auth, properties, leads, chat, appointments, documents, dashboard):
+        app.include_router(module.router)
 
     if WEB_DIR.is_dir():
         @app.get("/", include_in_schema=False)

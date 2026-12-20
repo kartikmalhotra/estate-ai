@@ -35,7 +35,7 @@ async def agent(db, org_a) -> User:
     with context.acting_as(org_a.id):
         user = User(
             org_id=org_a.id,
-            email="arjun@acme-realty.test",
+            email="arjun@acmerealty.in",
             password_hash=hash_password("Sup3r-Secret-Pass!"),
             full_name="Arjun Patil",
             role=UserRole.AGENT,

@@ -126,13 +126,13 @@ class UpdateLeadRequirementTool(Tool[UpdateRequirementArgs]):
             content=(
                 f"Recorded {', '.join(changed)}. Lead score is now {score}/100 "
                 f"({lead.temperature}), status {lead.status}. "
-                f"Still unknown: {', '.join(_missing_signals(lead)) or 'nothing'}."
+                f"Still unknown: {', '.join(missing_signals(lead)) or 'nothing'}."
             ),
             data={"lead": lead, "changed": changed, "score": score},
         )
 
 
-def _missing_signals(lead: Lead) -> list[str]:
+def missing_signals(lead: Lead) -> list[str]:
     """What the qualifier still needs, in priority order."""
     missing = []
     if lead.timeline_months is None:

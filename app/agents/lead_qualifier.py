@@ -19,6 +19,7 @@ from app.agents.tools.lead_tools import (
     HandoffTool,
     UpcomingVisitsTool,
     UpdateLeadRequirementTool,
+    missing_signals,
 )
 from app.agents.tools.property_tools import (
     EmiTool,
@@ -96,9 +97,7 @@ def lead_context_suffix(lead: Lead) -> str:
         "consent to contact: " + ("given" if lead.consent_to_contact else "NOT given")
     )
 
-    from app.agents.tools.lead_tools import _missing_signals
-
-    missing = _missing_signals(lead)
+    missing = missing_signals(lead)
     lines = [
         "Already known about this enquirer — do not ask for these again:",
         "  " + ("; ".join(known) if known else "nothing yet"),

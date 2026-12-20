@@ -270,7 +270,7 @@ async def seed(slug: str, name: str, city: str) -> None:
         org.name = name
         org.status = OrgStatus.ACTIVE
         org.primary_city = city
-        org.contact_email = f"hello@{slug}.test"
+        org.contact_email = f"hello@{slug}.in"
         org.settings = {
             "assistant_tone": "warm",
             "business_hours": {"start": "09:30", "end": "19:00"},
@@ -285,10 +285,10 @@ async def seed(slug: str, name: str, city: str) -> None:
         async with session_scope() as session:
             # --- People ---------------------------------------------------
             people = [
-                (f"owner@{slug}.test", "Nikhil Deshpande", UserRole.OWNER, "+919822010001"),
-                (f"manager@{slug}.test", "Sneha Kulkarni", UserRole.MANAGER, "+919822010002"),
-                (f"agent@{slug}.test", "Arjun Patil", UserRole.AGENT, "+919822010003"),
-                (f"agent2@{slug}.test", "Fatima Khan", UserRole.AGENT, "+919822010004"),
+                (f"owner@{slug}.in", "Nikhil Deshpande", UserRole.OWNER, "+919822010001"),
+                (f"manager@{slug}.in", "Sneha Kulkarni", UserRole.MANAGER, "+919822010002"),
+                (f"agent@{slug}.in", "Arjun Patil", UserRole.AGENT, "+919822010003"),
+                (f"agent2@{slug}.in", "Fatima Khan", UserRole.AGENT, "+919822010004"),
             ]
             users: list[User] = []
             for email, full_name, role, phone in people:
