@@ -240,9 +240,7 @@ async def test_re_engagement_is_deduplicated_within_the_window(db, org_a, ctx):
 
 async def test_long_past_visit_is_closed_out_as_a_no_show(db, org_a, agent, ctx):
     lead = await make_lead(db, org_a)
-    appointment = await make_appointment(
-        db, org_a, lead, agent, starts_in=-dt.timedelta(days=2)
-    )
+    appointment = await make_appointment(db, org_a, lead, agent, starts_in=-dt.timedelta(days=2))
 
     result = await expire_overdue_visits(ctx)
     assert result["visits_closed"] == 1
@@ -267,9 +265,7 @@ async def test_a_visit_that_just_ended_is_not_closed_yet(db, org_a, agent, ctx):
 
 async def test_already_completed_visit_is_untouched(db, org_a, agent, ctx):
     lead = await make_lead(db, org_a)
-    appointment = await make_appointment(
-        db, org_a, lead, agent, starts_in=-dt.timedelta(days=3)
-    )
+    appointment = await make_appointment(db, org_a, lead, agent, starts_in=-dt.timedelta(days=3))
     with context.acting_as(org_a.id):
         appointment.status = AppointmentStatus.COMPLETED
         await db.commit()

@@ -62,9 +62,7 @@ class ChannelAdapter(abc.ABC):
     channel: Channel
 
     @abc.abstractmethod
-    def verify_signature(
-        self, *, body: bytes, headers: dict[str, str], secret: str
-    ) -> bool:
+    def verify_signature(self, *, body: bytes, headers: dict[str, str], secret: str) -> bool:
         """Whether this payload genuinely came from the provider.
 
         Implementations must compare digests in constant time, and must
@@ -82,9 +80,7 @@ class ChannelAdapter(abc.ABC):
         """
 
     @abc.abstractmethod
-    async def send(
-        self, *, to: str, text: str, credentials: dict[str, Any]
-    ) -> SendResult:
+    async def send(self, *, to: str, text: str, credentials: dict[str, Any]) -> SendResult:
         """Send a message. Must not raise for an upstream rejection."""
 
     def challenge_response(self, params: dict[str, str], secret: str) -> str | None:

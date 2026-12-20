@@ -388,9 +388,7 @@ async def reply_to_inbound_job(
                 logger.warning("worker.reply_unconfigured", error=str(exc))
                 return {"status": "unconfigured"}
 
-            result = await adapter.send(
-                to=outbound.to_address, text=reply, credentials=credentials
-            )
+            result = await adapter.send(to=outbound.to_address, text=reply, credentials=credentials)
             if result.accepted:
                 outbound.status = DeliveryStatus.SENT
                 outbound.sent_at = dt.datetime.now(dt.UTC)
@@ -446,9 +444,7 @@ async def enqueue_inbound_reply(
     )
     if not queued:
         # The buyer is waiting and nothing else will pick this up.
-        logger.error(
-            "worker.inbound_reply_not_queued", conversation_id=str(conversation_id)
-        )
+        logger.error("worker.inbound_reply_not_queued", conversation_id=str(conversation_id))
     return queued
 
 

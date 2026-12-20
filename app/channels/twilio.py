@@ -65,9 +65,7 @@ class TwilioAdapter(ChannelAdapter):
             return False
         payload = url + "".join(f"{k}{fields[k]}" for k in sorted(fields))
 
-        digest = hmac.new(
-            secret.encode("utf-8"), payload.encode("utf-8"), hashlib.sha1
-        ).digest()
+        digest = hmac.new(secret.encode("utf-8"), payload.encode("utf-8"), hashlib.sha1).digest()
         expected = base64.b64encode(digest).decode("ascii")
         return hmac.compare_digest(expected, provided)
 

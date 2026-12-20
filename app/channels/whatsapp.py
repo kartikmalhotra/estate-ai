@@ -72,9 +72,7 @@ class WhatsAppAdapter(ChannelAdapter):
                 value = change.get("value") or {}
                 metadata = value.get("metadata") or {}
                 recipient = str(
-                    metadata.get("display_phone_number")
-                    or metadata.get("phone_number_id")
-                    or ""
+                    metadata.get("display_phone_number") or metadata.get("phone_number_id") or ""
                 )
                 # Contacts carry the sender's profile name, keyed by wa_id.
                 names = {
@@ -155,9 +153,7 @@ class WhatsAppAdapter(ChannelAdapter):
             # Surfaced, not raised: the caller records a failed delivery and
             # the lead is still intact.
             detail = response.text[:300]
-            logger.warning(
-                "whatsapp.send_rejected", status=response.status_code, detail=detail
-            )
+            logger.warning("whatsapp.send_rejected", status=response.status_code, detail=detail)
             return SendResult(None, accepted=False, error=f"{response.status_code}: {detail}")
 
         body = response.json()

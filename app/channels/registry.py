@@ -24,9 +24,7 @@ def channel_settings(organization: Organization, provider: str) -> dict[str, Any
     channels = (organization.settings or {}).get("channels") or {}
     config = channels.get(provider)
     if not isinstance(config, dict):
-        raise ChannelConfigurationError(
-            f"'{provider}' is not configured for {organization.slug}."
-        )
+        raise ChannelConfigurationError(f"'{provider}' is not configured for {organization.slug}.")
     return config
 
 

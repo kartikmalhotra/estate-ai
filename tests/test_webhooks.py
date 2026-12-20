@@ -31,9 +31,7 @@ PUBLIC_URL = "http://estate.test/v1/webhooks/twilio/acme-realty"
 @pytest.fixture(autouse=True)
 def no_queue():
     """The worker is tested separately; here we only assert it was asked."""
-    with patch(
-        "app.workers.queue.enqueue_inbound_reply", new=AsyncMock(return_value=True)
-    ) as mock:
+    with patch("app.workers.queue.enqueue_inbound_reply", new=AsyncMock(return_value=True)) as mock:
         yield mock
 
 
@@ -112,9 +110,7 @@ def sign_twilio(fields: dict[str, str], *, url: str = PUBLIC_URL) -> dict[str, s
 # --- Signature enforcement -------------------------------------------------
 
 
-async def test_correctly_signed_whatsapp_message_is_accepted(
-    client, db, configured_org, no_queue
-):
+async def test_correctly_signed_whatsapp_message_is_accepted(client, db, configured_org, no_queue):
     body = json.dumps(whatsapp_payload("Looking for a 2 BHK in Baner")).encode()
     response = await client.post(
         "/v1/webhooks/whatsapp_cloud/acme-realty", content=body, headers=sign_whatsapp(body)

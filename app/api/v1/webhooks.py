@@ -99,9 +99,7 @@ async def receive(provider: str, org_slug: str, request: Request) -> dict[str, o
     if not adapter.verify_signature(body=raw, headers=headers, secret=secret):
         # Logged loudly: a wrong signature is either a misconfiguration or
         # somebody probing the endpoint, and both are worth seeing.
-        logger.warning(
-            "webhook.signature_rejected", provider=provider, org=org.slug
-        )
+        logger.warning("webhook.signature_rejected", provider=provider, org=org.slug)
         raise ForbiddenError("Signature verification failed.", code="bad_signature")
 
     payload = _decode(raw, headers.get("content-type", ""))
