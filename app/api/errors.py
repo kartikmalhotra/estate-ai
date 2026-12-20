@@ -34,14 +34,10 @@ def register_exception_handlers(app: FastAPI) -> None:
         headers = {}
         if isinstance(exc, RateLimitError):
             headers["Retry-After"] = str(exc.retry_after_seconds)
-        return JSONResponse(
-            status_code=exc.status_code, content=exc.to_payload(), headers=headers
-        )
+        return JSONResponse(status_code=exc.status_code, content=exc.to_payload(), headers=headers)
 
     @app.exception_handler(RequestValidationError)
-    async def _validation_error(
-        request: Request, exc: RequestValidationError
-    ) -> JSONResponse:
+    async def _validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
         # Trimmed to field + reason: the raw pydantic errors can echo back
         # submitted values, which may be personal data.
         fields = [
@@ -79,8 +75,6 @@ def register_exception_handlers(app: FastAPI) -> None:
         logger.exception("request.unhandled_error", path=request.url.path)
         # Never leak a traceback or internal message to a caller in production.
         message = (
-            f"{type(exc).__name__}: {exc}"
-            if settings.debug
-            else "An unexpected error occurred."
+            f"{type(exc).__name__}: {exc}" if settings.debug else "An unexpected error occurred."
         )
         return JSONResponse(status_code=500, content=_body("internal_error", message))

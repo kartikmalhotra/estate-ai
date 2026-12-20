@@ -126,9 +126,7 @@ def _matches_amenities(listing: Property, required: list[str]) -> bool:
     if not required:
         return True
     have = {str(a).strip().lower() for a in (listing.amenities or [])}
-    return all(
-        any(want.strip().lower() in amenity for amenity in have) for want in required
-    )
+    return all(any(want.strip().lower() in amenity for amenity in have) for want in required)
 
 
 async def search_properties(
@@ -179,9 +177,7 @@ async def get_property(db: AsyncSession, property_id: uuid.UUID) -> Property | N
 
 
 async def get_property_by_reference(db: AsyncSession, reference: str) -> Property | None:
-    return await db.scalar(
-        select(Property).where(Property.reference_code == reference.strip())
-    )
+    return await db.scalar(select(Property).where(Property.reference_code == reference.strip()))
 
 
 def build_search_document(listing: Property) -> str:
@@ -280,9 +276,7 @@ def summarize_for_model(listing: Property) -> dict[str, Any]:
         "furnishing": str(listing.furnishing),
         "amenities": list(listing.amenities or [])[:8],
         "status": str(listing.status),
-        "possession": (
-            listing.possession_date.isoformat() if listing.possession_date else None
-        ),
+        "possession": (listing.possession_date.isoformat() if listing.possession_date else None),
     }
 
 

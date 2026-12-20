@@ -22,18 +22,46 @@ from app.models.enums import DocumentKind, RedFlagSeverity
 # --- Indian numbering in words --------------------------------------------
 
 _WORD_VALUES: dict[str, int] = {
-    "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
-    "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
-    "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16,
-    "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20,
-    "thirty": 30, "forty": 40, "fourty": 40, "fifty": 50, "sixty": 60,
-    "seventy": 70, "eighty": 80, "ninety": 90,
+    "zero": 0,
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "nine": 9,
+    "ten": 10,
+    "eleven": 11,
+    "twelve": 12,
+    "thirteen": 13,
+    "fourteen": 14,
+    "fifteen": 15,
+    "sixteen": 16,
+    "seventeen": 17,
+    "eighteen": 18,
+    "nineteen": 19,
+    "twenty": 20,
+    "thirty": 30,
+    "forty": 40,
+    "fourty": 40,
+    "fifty": 50,
+    "sixty": 60,
+    "seventy": 70,
+    "eighty": 80,
+    "ninety": 90,
 }
 _MULTIPLIERS: dict[str, int] = {
     "hundred": 100,
     "thousand": 1_000,
-    "lakh": 100_000, "lakhs": 100_000, "lac": 100_000, "lacs": 100_000,
-    "crore": 10_000_000, "crores": 10_000_000, "cr": 10_000_000,
+    "lakh": 100_000,
+    "lakhs": 100_000,
+    "lac": 100_000,
+    "lacs": 100_000,
+    "crore": 10_000_000,
+    "crores": 10_000_000,
+    "cr": 10_000_000,
 }
 _IGNORED_WORDS = frozenset(
     {"rupees", "rupee", "inr", "rs", "only", "and", "paise", "paisa", "of", "the"}
@@ -83,14 +111,14 @@ def words_to_number(text: str | None) -> float | None:
 # A number matching none of them is suspicious but not conclusive, because
 # smaller states use their own schemes.
 _RERA_PATTERNS = (
-    re.compile(r"^P\d{11}$", re.I),                      # MahaRERA project
-    re.compile(r"^A\d{11}$", re.I),                      # MahaRERA agent
-    re.compile(r"^UPRERA(?:PRJ|AGT)\d{4,8}$", re.I),     # Uttar Pradesh
-    re.compile(r"^PRM/KA/RERA/[\w/\-]+$", re.I),         # Karnataka
-    re.compile(r"^(?:HRERA|RC/REP)[\w/\-]+$", re.I),     # Haryana
-    re.compile(r"^TS/\d+/\d+/\d+$", re.I),               # Telangana
-    re.compile(r"^RAJ/P/\d{4}/\d+$", re.I),              # Rajasthan
-    re.compile(r"^[A-Z]{2,6}/?\d{6,14}$", re.I),         # Generic fallback
+    re.compile(r"^P\d{11}$", re.I),  # MahaRERA project
+    re.compile(r"^A\d{11}$", re.I),  # MahaRERA agent
+    re.compile(r"^UPRERA(?:PRJ|AGT)\d{4,8}$", re.I),  # Uttar Pradesh
+    re.compile(r"^PRM/KA/RERA/[\w/\-]+$", re.I),  # Karnataka
+    re.compile(r"^(?:HRERA|RC/REP)[\w/\-]+$", re.I),  # Haryana
+    re.compile(r"^TS/\d+/\d+/\d+$", re.I),  # Telangana
+    re.compile(r"^RAJ/P/\d{4}/\d+$", re.I),  # Rajasthan
+    re.compile(r"^[A-Z]{2,6}/?\d{6,14}$", re.I),  # Generic fallback
 )
 
 

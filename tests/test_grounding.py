@@ -109,8 +109,7 @@ def test_emi_answer_is_grounded_by_the_calculation_tool():
     """
     verdict = check_grounding(
         turn(
-            "On a loan of Rs 76 lakh at 8.5% over 20 years the EMI is about "
-            "Rs 65,955 a month.",
+            "On a loan of Rs 76 lakh at 8.5% over 20 years the EMI is about Rs 65,955 a month.",
             tools=["calculate_emi"],
         )
     )

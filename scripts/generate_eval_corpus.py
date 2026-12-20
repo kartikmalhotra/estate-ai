@@ -41,12 +41,40 @@ from app.models.enums import DocumentKind
 OUTPUT_DIR = Path(__file__).resolve().parents[1] / "app" / "evals" / "corpus"
 
 FIRST_NAMES = [
-    "Ramesh", "Sunita", "Imran", "Priya", "Arjun", "Fatima", "Vikram", "Anjali",
-    "Suresh", "Kavita", "Rahul", "Meera", "Sanjay", "Deepa", "Nikhil", "Asha",
+    "Ramesh",
+    "Sunita",
+    "Imran",
+    "Priya",
+    "Arjun",
+    "Fatima",
+    "Vikram",
+    "Anjali",
+    "Suresh",
+    "Kavita",
+    "Rahul",
+    "Meera",
+    "Sanjay",
+    "Deepa",
+    "Nikhil",
+    "Asha",
 ]
 SURNAMES = [
-    "Kulkarni", "Deshpande", "Shaikh", "Menon", "Patil", "Khan", "Verma", "Rao",
-    "Joshi", "Nair", "Gupta", "Iyer", "Sharma", "Reddy", "Bose", "Chatterjee",
+    "Kulkarni",
+    "Deshpande",
+    "Shaikh",
+    "Menon",
+    "Patil",
+    "Khan",
+    "Verma",
+    "Rao",
+    "Joshi",
+    "Nair",
+    "Gupta",
+    "Iyer",
+    "Sharma",
+    "Reddy",
+    "Bose",
+    "Chatterjee",
 ]
 CITIES = [
     ("Pune", "Maharashtra", "Haveli", "411045"),
@@ -73,9 +101,26 @@ DEFECTS: dict[str, str] = {
 
 UNITS = [(10_000_000, "Crore"), (100_000, "Lakh"), (1_000, "Thousand"), (100, "Hundred")]
 ONES = [
-    "", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
-    "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen",
-    "Seventeen", "Eighteen", "Nineteen",
+    "",
+    "One",
+    "Two",
+    "Three",
+    "Four",
+    "Five",
+    "Six",
+    "Seven",
+    "Eight",
+    "Nine",
+    "Ten",
+    "Eleven",
+    "Twelve",
+    "Thirteen",
+    "Fourteen",
+    "Fifteen",
+    "Sixteen",
+    "Seventeen",
+    "Eighteen",
+    "Nineteen",
 ]
 TENS = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"]
 
@@ -187,7 +232,7 @@ def build_sale_deed(rng: random.Random, defect: str | None) -> tuple[list[str], 
             + "<br/>".join(
                 f"{i + 1}. Shri/Smt. {name}, aged about {rng.randint(28, 68)} years, "
                 f"residing at {rng.randint(1, 400)}, {rng.choice(LOCALITIES)}, {city} "
-                f"- {pincode}, hereinafter called the \"VENDOR\"."
+                f'- {pincode}, hereinafter called the "VENDOR".'
                 for i, name in enumerate(sellers)
             )
         ),
@@ -196,7 +241,7 @@ def build_sale_deed(rng: random.Random, defect: str | None) -> tuple[list[str], 
             + "<br/>".join(
                 f"{i + 1}. Shri/Smt. {name}, aged about {rng.randint(26, 60)} years, "
                 f"residing at {rng.randint(1, 400)}, {rng.choice(LOCALITIES)}, {city} "
-                f"- {pincode}, hereinafter called the \"PURCHASER\"."
+                f'- {pincode}, hereinafter called the "PURCHASER".'
                 for i, name in enumerate(buyers)
             )
         ),
@@ -325,10 +370,7 @@ def build_lease(rng: random.Random, defect: str | None) -> tuple[list[str], dict
             f"{rng.randint(1, 400)}, {rng.choice(LOCALITIES)}, {city} - {pincode}, "
             f'hereinafter referred to as the "LESSOR".'
         ),
-        (
-            f"<b>AND</b><br/>Shri/Smt. {lessees[0]}, hereinafter referred to as the "
-            f'"LESSEE".'
-        ),
+        (f'<b>AND</b><br/>Shri/Smt. {lessees[0]}, hereinafter referred to as the "LESSEE".'),
         (
             f"The Lessor hereby grants unto the Lessee the premises situated at "
             f"{locality}, {city}, Taluka {taluka} - {pincode}, for a term of "
@@ -463,9 +505,7 @@ def build_rera(rng: random.Random, defect: str | None) -> tuple[list[str], dict[
         "total_area_sqm": area_sqm,
         "number_of_units": units,
         "number_of_buildings": buildings,
-        "project_address": (
-            f"{project_locality}, {city}, Taluka {taluka}, {state} - {pincode}"
-        ),
+        "project_address": (f"{project_locality}, {city}, Taluka {taluka}, {state} - {pincode}"),
     }
     return paragraphs, labels
 
@@ -478,9 +518,12 @@ BUILDERS = {
 
 DEFECTS_BY_KIND: dict[DocumentKind, list[str]] = {
     DocumentKind.SALE_DEED: [
-        "words_figures_mismatch", "missing_registration",
-        "registration_before_execution", "party_on_both_sides",
-        "carpet_exceeds_built_up", "encumbrance",
+        "words_figures_mismatch",
+        "missing_registration",
+        "registration_before_execution",
+        "party_on_both_sides",
+        "carpet_exceeds_built_up",
+        "encumbrance",
     ],
     DocumentKind.LEASE_AGREEMENT: ["lease_unregistered", "lease_dates_reversed"],
     DocumentKind.RERA_CERTIFICATE: ["rera_expired", "rera_malformed"],
@@ -490,12 +533,21 @@ DEFECTS_BY_KIND: dict[DocumentKind, list[str]] = {
 def render_pdf(paragraphs: list[str], path: Path) -> None:
     styles = getSampleStyleSheet()
     body = ParagraphStyle(
-        "body", parent=styles["Normal"], fontName="Times-Roman", fontSize=10.5,
-        leading=15, spaceAfter=7, alignment=4,
+        "body",
+        parent=styles["Normal"],
+        fontName="Times-Roman",
+        fontSize=10.5,
+        leading=15,
+        spaceAfter=7,
+        alignment=4,
     )
     doc = SimpleDocTemplate(
-        str(path), pagesize=A4,
-        leftMargin=22 * mm, rightMargin=22 * mm, topMargin=20 * mm, bottomMargin=20 * mm,
+        str(path),
+        pagesize=A4,
+        leftMargin=22 * mm,
+        rightMargin=22 * mm,
+        topMargin=20 * mm,
+        bottomMargin=20 * mm,
         title=path.stem,
     )
     flow: list[Any] = []
@@ -556,9 +608,7 @@ def generate(count: int, seed: int, scanned_share: float, defect_share: float) -
     manifest: list[dict[str, Any]] = []
     for index in range(1, count + 1):
         kind = kinds[(index - 1) % len(kinds)]
-        defect = (
-            rng.choice(DEFECTS_BY_KIND[kind]) if rng.random() < defect_share else None
-        )
+        defect = rng.choice(DEFECTS_BY_KIND[kind]) if rng.random() < defect_share else None
         paragraphs, labels = BUILDERS[kind](rng, defect)
 
         stem = f"{index:03d}-{kind.value}"

@@ -106,9 +106,7 @@ def values_match(expected: Any, actual: Any, *, field_name: str = "") -> bool:
         return left == right
 
     expected_date = _as_date(expected)
-    if expected_date is not None and (
-        "date" in field_name or isinstance(expected, dt.date)
-    ):
+    if expected_date is not None and ("date" in field_name or isinstance(expected, dt.date)):
         return expected_date == _as_date(actual)
 
     expected_number = _as_number(expected)
@@ -186,10 +184,7 @@ class DocumentScore:
 
     @property
     def red_flag_detected(self) -> bool:
-        return (
-            self.expected_red_flag is not None
-            and self.expected_red_flag in self.red_flags_found
-        )
+        return self.expected_red_flag is not None and self.expected_red_flag in self.red_flags_found
 
     def to_dict(self) -> dict[str, Any]:
         return {

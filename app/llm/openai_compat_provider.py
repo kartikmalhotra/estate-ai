@@ -141,9 +141,7 @@ class OpenAICompatProvider(LLMProvider):
                     try:
                         return response.json()
                     except json.JSONDecodeError as exc:
-                        raise LLMContentError(
-                            "The model server returned a non-JSON body."
-                        ) from exc
+                        raise LLMContentError("The model server returned a non-JSON body.") from exc
         except RetryError as exc:
             cause = exc.last_attempt.exception() if exc.last_attempt else None
             detail = f"{type(cause).__name__}: {cause}" if cause else "unknown"
@@ -162,9 +160,7 @@ class OpenAICompatProvider(LLMProvider):
 
     # --- Interface ---------------------------------------------------------
 
-    async def complete(
-        self, request: CompletionRequest, *, model: str | None = None
-    ) -> Completion:
+    async def complete(self, request: CompletionRequest, *, model: str | None = None) -> Completion:
         chosen = model or self.default_model
         payload: dict[str, Any] = {
             "model": chosen,
@@ -228,9 +224,7 @@ class OpenAICompatProvider(LLMProvider):
         )
         rows = body.get("data") or []
         if len(rows) != len(texts):
-            raise LLMContentError(
-                f"Expected {len(texts)} embeddings, received {len(rows)}."
-            )
+            raise LLMContentError(f"Expected {len(texts)} embeddings, received {len(rows)}.")
         # Some servers return out of order; sort by the index they echo back.
         ordered = sorted(rows, key=lambda row: row.get("index", 0))
         return [list(row.get("embedding") or []) for row in ordered]

@@ -168,9 +168,7 @@ async def queue_stale_lead_followups(ctx: dict[str, Any]) -> dict[str, Any]:
                 # Keyed by fortnight so a quiet lead is nudged at most once
                 # per window rather than every time this cron fires.
                 key = f"reengage:{lead_id}:{now.strftime('%Y-%W')}"
-                existing = await session.scalar(
-                    select(Task).where(Task.idempotency_key == key)
-                )
+                existing = await session.scalar(select(Task).where(Task.idempotency_key == key))
                 if existing is not None:
                     continue
                 session.add(
@@ -248,9 +246,7 @@ async def retry_failed_documents(ctx: dict[str, Any]) -> dict[str, Any]:
         stuck = list(
             await session.scalars(
                 select(Document).where(
-                    Document.status.in_(
-                        [DocumentStatus.EXTRACTING, DocumentStatus.OCR_RUNNING]
-                    ),
+                    Document.status.in_([DocumentStatus.EXTRACTING, DocumentStatus.OCR_RUNNING]),
                     Document.updated_at < dt.datetime.now(dt.UTC) - dt.timedelta(hours=1),
                 )
             )

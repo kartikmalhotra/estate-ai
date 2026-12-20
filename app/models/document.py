@@ -70,9 +70,7 @@ class Document(Base, UUIDPrimaryKeyMixin, TimestampMixin, TenantScoped):
     page_count: Mapped[int | None] = mapped_column(Integer)
     # [{"page": 1, "text": "...", "confidence": 0.94}] — page granularity is
     # what lets an extracted field cite where it came from.
-    pages: Mapped[list[dict[str, Any]]] = mapped_column(
-        JSONColumn(), default=list, nullable=False
-    )
+    pages: Mapped[list[dict[str, Any]]] = mapped_column(JSONColumn(), default=list, nullable=False)
     text_characters: Mapped[int | None] = mapped_column(Integer)
     ocr_engine: Mapped[str | None] = mapped_column(String(40))
     ocr_mean_confidence: Mapped[float | None] = mapped_column(Float)

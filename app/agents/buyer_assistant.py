@@ -53,9 +53,7 @@ def build_buyer_assistant(
     return AgentRunner(
         gateway=gateway,
         registry=buyer_tool_registry(gateway),
-        system_prompt=buyer_assistant_prompt(
-            organization.name, organization.primary_city
-        ),
+        system_prompt=buyer_assistant_prompt(organization.name, organization.primary_city),
         max_iterations=max_iterations,
         # Low but not zero: the wording should vary between buyers, the facts
         # should not — and the facts come from tools, not from sampling.
@@ -79,9 +77,7 @@ async def run_grounded(
     If the retry is still ungrounded the answer is replaced outright: showing
     a buyer invented listings is worse than admitting we cannot help.
     """
-    turn = await agent.run(
-        messages, tool_context=tool_context, call_context=call_context
-    )
+    turn = await agent.run(messages, tool_context=tool_context, call_context=call_context)
     verdict = check_grounding(turn, known_references=known_references)
     if verdict.grounded:
         return turn, verdict
@@ -99,9 +95,7 @@ async def run_grounded(
         Message.assistant(turn.content),
         Message.user(verdict.correction),
     ]
-    retry = await agent.run(
-        retry_messages, tool_context=tool_context, call_context=call_context
-    )
+    retry = await agent.run(retry_messages, tool_context=tool_context, call_context=call_context)
     # Carry forward the first attempt's cost; both calls were paid for.
     retry.usage = retry.usage + turn.usage
     retry.invocations = [*turn.invocations, *retry.invocations]

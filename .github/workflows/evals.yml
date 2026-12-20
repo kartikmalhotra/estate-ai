@@ -1,0 +1,92 @@
+name: Evals
+
+# Model evals cost money and take minutes per document, so they do not run on
+# every push. They run nightly, on demand, and whenever the things that change
+# extraction quality change.
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: Documents to score (blank for all 50)
+        required: false
+      provider:
+        description: anthropic or openai_compat
+        required: false
+        default: anthropic
+  pull_request:
+    paths:
+      - "app/agents/prompts.py"
+      - "app/agents/document_extractor.py"
+      - "app/services/document_schemas.py"
+      - "app/services/red_flags.py"
+      - "app/services/ocr.py"
+      - "app/evals/**"
+
+jobs:
+  extraction:
+    name: Document extraction accuracy
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SECRET_KEY: ci-only-secret
+      DATABASE_URL: sqlite+aiosqlite:///./evals.db
+      LLM_PROVIDER: ${{ github.event.inputs.provider || 'anthropic' }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      EMBEDDING_PROVIDER: none
+      LOG_JSON: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv pip install --system -e ".[dev]"
+      - name: Install tesseract
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng
+      - name: Generate the labelled corpus
+        # Regenerated from a fixed seed rather than committed as binaries, so
+        # the corpus is reproducible and the repo stays text.
+        run: python scripts/generate_eval_corpus.py --count 50
+      - name: Run extraction eval
+        run: |
+          python scripts/run_evals.py extraction \
+            --concurrency 4 \
+            ${{ github.event.inputs.limit && format('--limit {0}', github.event.inputs.limit) || '' }} \
+            --fail-under-gate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-report
+          path: eval-reports/
+      - name: Summarise in the run page
+        if: always()
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          path = pathlib.Path("eval-reports/extraction-latest.json")
+          if not path.is_file():
+              print("No report produced."); raise SystemExit(0)
+          report = json.loads(path.read_text())
+          m = report["metrics"]
+          print(f"## Extraction eval — {report['provider']}/{report['model']}\n")
+          print("| Metric | Value |")
+          print("| --- | --- |")
+          print(f"| Documents | {report['completed']}/{report['document_count']} |")
+          print(f"| Field accuracy | {m['field_accuracy']:.1%} |")
+          print(f"| Fabrication rate | {m['fabrication_rate']:.2%} |")
+          print(f"| Red-flag recall | {m['red_flag_recall']:.1%} |")
+          print(f"| False-alarm rate | {m['false_alarm_rate']:.1%} |")
+          print(f"| Needs review | {m['review_rate']:.1%} |")
+          print(f"| Latency p50 / p95 | {m['p50_latency_ms']} ms / {m['p95_latency_ms']} ms |")
+          print(f"| Cost mean / total | ${m['mean_cost_usd']:.4f} / ${m['total_cost_usd']:.4f} |")
+          worst = report.get("worst_fields") or []
+          if worst:
+              print("\n### Weakest fields\n")
+              print("| Field | Accuracy | Wrong | Missed | Fabricated |")
+              print("| --- | --- | --- | --- | --- |")
+              for row in worst[:8]:
+                  print(f"| {row['field']} | {row['accuracy']:.1%} | {row['wrong']} "
+                        f"| {row['missed']} | {row['fabricated']} |")
+          PY

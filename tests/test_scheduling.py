@@ -150,7 +150,9 @@ async def test_overlapping_booking_is_refused_not_just_identical(db, org_a, agen
         await db.commit()
         with pytest.raises(ConflictError):
             await book_visit(
-                db, org_a, lead,
+                db,
+                org_a,
+                lead,
                 starts_at=when + dt.timedelta(minutes=20),
                 agent_user_id=agent.id,
             )
@@ -175,7 +177,9 @@ async def test_cancelled_visit_frees_the_slot_again(db, org_a, agent, lead):
 async def test_visit_in_the_past_is_refused(db, org_a, agent, lead):
     with context.acting_as(org_a.id), pytest.raises(ValidationError) as excinfo:
         await book_visit(
-            db, org_a, lead,
+            db,
+            org_a,
+            lead,
             starts_at=dt.datetime.now(dt.UTC) - dt.timedelta(hours=2),
             agent_user_id=agent.id,
         )
@@ -185,7 +189,9 @@ async def test_visit_in_the_past_is_refused(db, org_a, agent, lead):
 async def test_visit_too_soon_is_refused(db, org_a, agent, lead):
     with context.acting_as(org_a.id), pytest.raises(ValidationError) as excinfo:
         await book_visit(
-            db, org_a, lead,
+            db,
+            org_a,
+            lead,
             starts_at=dt.datetime.now(dt.UTC) + dt.timedelta(minutes=10),
             agent_user_id=agent.id,
         )
@@ -195,7 +201,9 @@ async def test_visit_too_soon_is_refused(db, org_a, agent, lead):
 async def test_visit_too_far_ahead_is_refused(db, org_a, agent, lead):
     with context.acting_as(org_a.id), pytest.raises(ValidationError) as excinfo:
         await book_visit(
-            db, org_a, lead,
+            db,
+            org_a,
+            lead,
             starts_at=dt.datetime.now(dt.UTC) + dt.timedelta(days=120),
             agent_user_id=agent.id,
         )
@@ -204,9 +212,7 @@ async def test_visit_too_far_ahead_is_refused(db, org_a, agent, lead):
 
 async def test_booking_moves_the_lead_into_visit_scheduled(db, org_a, agent, lead):
     with context.acting_as(org_a.id):
-        await book_visit(
-            db, org_a, lead, starts_at=_next_weekday_at(15), agent_user_id=agent.id
-        )
+        await book_visit(db, org_a, lead, starts_at=_next_weekday_at(15), agent_user_id=agent.id)
         await db.commit()
     assert lead.status is LeadStatus.VISIT_SCHEDULED
     assert lead.assigned_user_id == agent.id
@@ -217,7 +223,9 @@ async def test_unknown_agent_is_rejected(db, org_a, agent, lead):
 
     with context.acting_as(org_a.id), pytest.raises(NotFoundError):
         await book_visit(
-            db, org_a, lead,
+            db,
+            org_a,
+            lead,
             starts_at=_next_weekday_at(11),
             agent_user_id=uuid.uuid4(),
         )
@@ -235,9 +243,7 @@ async def test_rescheduling_moves_the_visit_and_frees_the_old_slot(db, org_a, ag
         original = (await _an_offered_slot(db, org_a)).starts_at
         later = (await _an_offered_slot(db, org_a, skip=6)).starts_at
 
-        appointment = await book_visit(
-            db, org_a, lead, starts_at=original, agent_user_id=agent.id
-        )
+        appointment = await book_visit(db, org_a, lead, starts_at=original, agent_user_id=agent.id)
         await db.commit()
 
         moved = await reschedule_visit(db, org_a, appointment, starts_at=later)
@@ -256,14 +262,14 @@ async def test_failed_reschedule_leaves_the_original_booking_intact(db, org_a, a
     """A move that cannot be honoured must not destroy the existing visit."""
     original = _next_weekday_at(11)
     with context.acting_as(org_a.id):
-        appointment = await book_visit(
-            db, org_a, lead, starts_at=original, agent_user_id=agent.id
-        )
+        appointment = await book_visit(db, org_a, lead, starts_at=original, agent_user_id=agent.id)
         await db.commit()
 
         with pytest.raises(ValidationError):
             await reschedule_visit(
-                db, org_a, appointment,
+                db,
+                org_a,
+                appointment,
                 starts_at=dt.datetime.now(dt.UTC) + dt.timedelta(minutes=5),
             )
         await db.commit()
@@ -274,9 +280,7 @@ async def test_failed_reschedule_leaves_the_original_booking_intact(db, org_a, a
 
 async def test_appointments_are_tenant_scoped(db, org_a, org_b, agent, lead):
     with context.acting_as(org_a.id):
-        await book_visit(
-            db, org_a, lead, starts_at=_next_weekday_at(11), agent_user_id=agent.id
-        )
+        await book_visit(db, org_a, lead, starts_at=_next_weekday_at(11), agent_user_id=agent.id)
         await db.commit()
 
     from sqlalchemy import select

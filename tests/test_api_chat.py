@@ -129,9 +129,7 @@ async def test_chat_persists_the_conversation_and_resumes_it(
     script([_say("Hello! What are you looking for?")])
     key = await api_key_for(org_a)
 
-    first = await client.post(
-        "/v1/chat", headers={"X-API-Key": key}, json={"message": "hi"}
-    )
+    first = await client.post("/v1/chat", headers={"X-API-Key": key}, json={"message": "hi"})
     conversation_id = first.json()["conversation_id"]
 
     script([_say("You mentioned Baner earlier.")])
@@ -145,9 +143,7 @@ async def test_chat_persists_the_conversation_and_resumes_it(
     with context.acting_as(org_a.id):
         rows = list(
             await db.scalars(
-                select(Message).where(
-                    Message.conversation_id == uuid.UUID(conversation_id)
-                )
+                select(Message).where(Message.conversation_id == uuid.UUID(conversation_id))
             )
         )
     roles = [str(r.role) for r in rows]
@@ -292,9 +288,7 @@ async def test_qualify_creates_a_lead_and_records_the_requirement(
     assert lead.consent_to_contact is True
 
 
-async def test_qualify_matches_an_existing_lead_by_phone(
-    client, db, org_a, user_a, login, script
-):
+async def test_qualify_matches_an_existing_lead_by_phone(client, db, org_a, user_a, login, script):
     """A buyer who arrives on a second channel must not become a second lead."""
     headers = await login("acme-realty", "agent@acmerealty.in")
 
@@ -320,9 +314,7 @@ async def test_qualify_matches_an_existing_lead_by_phone(
     assert count == 1
 
 
-async def test_qualify_books_a_visit_through_the_agent(
-    client, db, org_a, user_a, login, script
-):
+async def test_qualify_books_a_visit_through_the_agent(client, db, org_a, user_a, login, script):
 
     from app.models import AgentAvailability
 
@@ -370,9 +362,7 @@ async def test_qualify_books_a_visit_through_the_agent(
     assert lead.status is LeadStatus.VISIT_SCHEDULED
 
 
-async def test_handoff_marks_the_conversation_for_a_human(
-    client, db, org_a, user_a, login, script
-):
+async def test_handoff_marks_the_conversation_for_a_human(client, db, org_a, user_a, login, script):
     script(
         [
             _call("handoff_to_human", {"reason": "Wants to negotiate the price"}),
@@ -391,9 +381,7 @@ async def test_handoff_marks_the_conversation_for_a_human(
 
     with context.acting_as(org_a.id):
         conversation = await db.scalar(
-            select(Conversation).where(
-                Conversation.id == uuid.UUID(body["conversation_id"])
-            )
+            select(Conversation).where(Conversation.id == uuid.UUID(body["conversation_id"]))
         )
     assert conversation.status is ConversationStatus.AWAITING_HUMAN
     assert conversation.handoff_reason == "Wants to negotiate the price"
@@ -437,9 +425,7 @@ async def test_model_outage_surfaces_as_503_not_500(client, org_a, api_key_for, 
     app.dependency_overrides[get_gateway] = lambda: LLMGateway(primary=DeadProvider([]))
     key = await api_key_for(org_a)
 
-    response = await client.post(
-        "/v1/chat", headers={"X-API-Key": key}, json={"message": "hello"}
-    )
+    response = await client.post("/v1/chat", headers={"X-API-Key": key}, json={"message": "hello"})
     assert response.status_code == 503
     assert response.json()["error"]["code"] == "llm_unavailable"
     app.dependency_overrides.clear()
@@ -450,9 +436,7 @@ async def test_another_tenant_cannot_read_a_conversations_cost(
 ):
     script([_say("Hello.")])
     key = await api_key_for(org_a)
-    created = await client.post(
-        "/v1/chat", headers={"X-API-Key": key}, json={"message": "hi"}
-    )
+    created = await client.post("/v1/chat", headers={"X-API-Key": key}, json={"message": "hi"})
     conversation_id = created.json()["conversation_id"]
 
     rival = await login("rival-homes", "agent@rivalhomes.in")

@@ -127,9 +127,7 @@ async def list_documents(
         stmt = stmt.where(Document.status == DocumentStatus.NEEDS_REVIEW)
         count_stmt = count_stmt.where(Document.status == DocumentStatus.NEEDS_REVIEW)
 
-    rows = await db.scalars(
-        stmt.order_by(Document.created_at.desc()).limit(limit).offset(offset)
-    )
+    rows = await db.scalars(stmt.order_by(Document.created_at.desc()).limit(limit).offset(offset))
     total = await db.scalar(count_stmt)
     return Page[DocumentOut](
         items=[DocumentOut.model_validate(row) for row in rows],
@@ -148,9 +146,7 @@ async def read_document(
     document_id: uuid.UUID,
     principal: RequireAgent,
     db: Db,
-    include_pages: Annotated[
-        bool, Query(description="Include the full OCR text; large.")
-    ] = False,
+    include_pages: Annotated[bool, Query(description="Include the full OCR text; large.")] = False,
 ) -> DocumentDetail:
     document = await db.scalar(select(Document).where(Document.id == document_id))
     if document is None:
@@ -240,9 +236,7 @@ async def review_extraction(
     response_model=Message,
     summary="Delete a document and its stored file",
 )
-async def delete_document(
-    document_id: uuid.UUID, principal: RequireManager, db: Db
-) -> Message:
+async def delete_document(document_id: uuid.UUID, principal: RequireManager, db: Db) -> Message:
     """Hard delete, including the file on disk.
 
     Unlike a listing, a document is personal data a client may ask to have

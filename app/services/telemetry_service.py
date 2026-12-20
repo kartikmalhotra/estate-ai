@@ -168,9 +168,7 @@ async def spend_by(
     ]
 
 
-async def daily_spend(
-    db: AsyncSession, *, days: int = 30
-) -> list[dict[str, Any]]:
+async def daily_spend(db: AsyncSession, *, days: int = 30) -> list[dict[str, Any]]:
     """Cost and volume per day, for the dashboard's trend line."""
     since = dt.datetime.now(dt.UTC) - dt.timedelta(days=days)
     day = func.date(LLMCall.created_at)
@@ -193,9 +191,7 @@ async def daily_spend(
     ]
 
 
-async def conversation_cost(
-    db: AsyncSession, conversation_id: uuid.UUID
-) -> dict[str, Any]:
+async def conversation_cost(db: AsyncSession, conversation_id: uuid.UUID) -> dict[str, Any]:
     """What one conversation cost — the unit a brokerage cares about."""
     row = (
         await db.execute(
@@ -217,9 +213,7 @@ async def conversation_cost(
     }
 
 
-async def purpose_breakdown(
-    db: AsyncSession, *, days: int = 30
-) -> list[dict[str, Any]]:
+async def purpose_breakdown(db: AsyncSession, *, days: int = 30) -> list[dict[str, Any]]:
     return await spend_by(
         db, LLMCall.purpose, since=dt.datetime.now(dt.UTC) - dt.timedelta(days=days)
     )
@@ -231,9 +225,7 @@ async def model_breakdown(db: AsyncSession, *, days: int = 30) -> list[dict[str,
     )
 
 
-async def recent_failures(
-    db: AsyncSession, *, limit: int = 20
-) -> list[dict[str, Any]]:
+async def recent_failures(db: AsyncSession, *, limit: int = 20) -> list[dict[str, Any]]:
     """The most recent failed calls, for diagnosing a spike."""
     rows = list(
         await db.scalars(

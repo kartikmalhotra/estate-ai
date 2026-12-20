@@ -357,9 +357,7 @@ async def run_eval(
 ) -> EvalReport:
     manifest_path = CORPUS_DIR / "manifest.json"
     if not manifest_path.is_file():
-        raise SystemExit(
-            "No corpus found. Run: python scripts/generate_eval_corpus.py --count 50"
-        )
+        raise SystemExit("No corpus found. Run: python scripts/generate_eval_corpus.py --count 50")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
     entries = manifest["documents"]

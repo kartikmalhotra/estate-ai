@@ -56,11 +56,7 @@ async def embed(slug: str, force: bool) -> None:
                 document = build_search_document(listing)
                 if document != listing.search_document:
                     listing.search_document = document
-                stale = (
-                    force
-                    or listing.embedding is None
-                    or listing.embedding_updated_at is None
-                )
+                stale = force or listing.embedding is None or listing.embedding_updated_at is None
                 if stale:
                     pending.append(listing)
 

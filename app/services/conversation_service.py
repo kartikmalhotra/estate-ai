@@ -40,9 +40,7 @@ async def get_or_create_conversation(
 ) -> Conversation:
     """Find the thread this turn belongs to, or start one."""
     if conversation_id is not None:
-        found = await db.scalar(
-            select(Conversation).where(Conversation.id == conversation_id)
-        )
+        found = await db.scalar(select(Conversation).where(Conversation.id == conversation_id))
         if found is not None:
             # Attach the lead if the caller has identified them since.
             if lead_id and found.lead_id is None:
@@ -105,8 +103,9 @@ async def load_history(
     )
     rows.reverse()
     return [
-        LLMMessage(role="user" if row.role is MessageRole.USER else "assistant",
-                   content=row.content)
+        LLMMessage(
+            role="user" if row.role is MessageRole.USER else "assistant", content=row.content
+        )
         for row in rows
         if row.content
     ]

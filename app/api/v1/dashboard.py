@@ -172,9 +172,7 @@ async def document_dashboard(
             select(
                 func.coalesce(func.avg(Document.ocr_mean_confidence), 0.0),
                 func.coalesce(func.avg(Document.ocr_duration_ms), 0.0),
-                func.coalesce(
-                    func.sum(func.cast(Document.has_text_layer, func.INTEGER().type)), 0
-                ),
+                func.coalesce(func.sum(func.cast(Document.has_text_layer, func.INTEGER().type)), 0),
             ).where(Document.created_at >= since)
         )
     ).one_or_none()
@@ -208,9 +206,7 @@ async def overview(principal: RequireManager, db: Db) -> dict:
     leads_new = await db.scalar(
         select(func.count()).select_from(Lead).where(Lead.created_at >= week_ago)
     )
-    leads_hot = await db.scalar(
-        select(func.count()).select_from(Lead).where(Lead.score >= 70)
-    )
+    leads_hot = await db.scalar(select(func.count()).select_from(Lead).where(Lead.score >= 70))
     leads_won = await db.scalar(
         select(func.count()).select_from(Lead).where(Lead.status == LeadStatus.WON)
     )
@@ -222,9 +218,7 @@ async def overview(principal: RequireManager, db: Db) -> dict:
         .select_from(Appointment)
         .where(
             Appointment.starts_at >= now,
-            Appointment.status.in_(
-                [AppointmentStatus.CONFIRMED, AppointmentStatus.RESCHEDULED]
-            ),
+            Appointment.status.in_([AppointmentStatus.CONFIRMED, AppointmentStatus.RESCHEDULED]),
         )
     )
     docs_review = await db.scalar(

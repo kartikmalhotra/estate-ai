@@ -192,8 +192,13 @@ _LIST_FIELDS = {
     "must_have_amenities",
 }
 _SCALAR_FIELDS = {
-    "full_name", "phone", "email", "budget_min", "budget_max",
-    "bedrooms_min", "timeline_months",
+    "full_name",
+    "phone",
+    "email",
+    "budget_min",
+    "budget_max",
+    "bedrooms_min",
+    "timeline_months",
 }
 _ENUM_FIELDS = {"purpose": PurchasePurpose, "financing": FinancingMode}
 
@@ -313,9 +318,7 @@ async def find_lead_by_contact(
             if normalise_phone(candidate.phone) == normalised:
                 return candidate
     if email:
-        found = await db.scalar(
-            select(Lead).where(func.lower(Lead.email) == email.strip().lower())
-        )
+        found = await db.scalar(select(Lead).where(func.lower(Lead.email) == email.strip().lower()))
         if found:
             return found
     return None

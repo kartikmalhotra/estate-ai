@@ -84,9 +84,7 @@ async def _load_organization(org_id: uuid.UUID) -> Organization:
         if org is None:
             raise AuthenticationError("Unknown organisation.", code="org_not_found")
         if not org.is_active:
-            raise ForbiddenError(
-                f"This organisation is {org.status}.", code="org_inactive"
-            )
+            raise ForbiddenError(f"This organisation is {org.status}.", code="org_inactive")
         # Detached from its session; only read as plain data from here.
         session.expunge(org)
         return org
@@ -110,9 +108,7 @@ async def _principal_from_token(token: str) -> Principal:
                 seconds=settings.access_token_ttl_seconds
             )
             if issued_before < user.tokens_valid_from:
-                raise AuthenticationError(
-                    "This session has been signed out.", code="token_revoked"
-                )
+                raise AuthenticationError("This session has been signed out.", code="token_revoked")
         session.expunge(user)
 
     return Principal(org_id=organization.id, organization=organization, user=user)
@@ -124,9 +120,7 @@ async def _principal_from_api_key(raw_key: str) -> Principal:
 
     async with platform_session() as session:
         candidates = list(await session.scalars(select(ApiKey).where(ApiKey.prefix == prefix)))
-        match = next(
-            (k for k in candidates if constant_time_equals(k.key_hash, digest)), None
-        )
+        match = next((k for k in candidates if constant_time_equals(k.key_hash, digest)), None)
         if match is None:
             raise AuthenticationError("Invalid API key.", code="api_key_invalid")
         if not match.is_usable:
@@ -139,9 +133,7 @@ async def _principal_from_api_key(raw_key: str) -> Principal:
         session.expunge(match)
 
     organization = await _load_organization(org_id)
-    return Principal(
-        org_id=org_id, organization=organization, api_key=match, scopes=scopes
-    )
+    return Principal(org_id=org_id, organization=organization, api_key=match, scopes=scopes)
 
 
 async def get_principal(
@@ -213,9 +205,7 @@ RequireAdmin = Annotated[Principal, Depends(require_role(UserRole.ADMIN))]
 
 async def get_organization(principal: CurrentPrincipal, db: Db) -> Organization:
     """The caller's organisation, attached to the request session."""
-    org = await db.scalar(
-        select(Organization).where(Organization.id == principal.org_id)
-    )
+    org = await db.scalar(select(Organization).where(Organization.id == principal.org_id))
     if org is None:
         raise NotFoundError("Organisation not found.")
     return org

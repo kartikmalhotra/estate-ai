@@ -38,9 +38,7 @@ class Organization(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     # Per-tenant behaviour: assistant tone, business hours, qualification
     # thresholds, enabled channels. Kept as a document because tenants add
     # knobs faster than we want to add columns.
-    settings: Mapped[dict[str, Any]] = mapped_column(
-        JSONColumn(), default=dict, nullable=False
-    )
+    settings: Mapped[dict[str, Any]] = mapped_column(JSONColumn(), default=dict, nullable=False)
 
     users: Mapped[list[User]] = relationship(
         back_populates="organization", cascade="all, delete-orphan", lazy="selectin"
@@ -58,9 +56,7 @@ class User(Base, UUIDPrimaryKeyMixin, TimestampMixin, TenantScoped):
     """A person who works for the brokerage: agent, manager, admin or owner."""
 
     __tablename__ = "users"
-    __extra_table_args__ = (
-        UniqueConstraint("org_id", "email", name="uq_users_org_id_email"),
-    )
+    __extra_table_args__ = (UniqueConstraint("org_id", "email", name="uq_users_org_id_email"),)
 
     email: Mapped[str] = mapped_column(String(320), nullable=False, index=True)
     password_hash: Mapped[str] = mapped_column(Text, nullable=False)

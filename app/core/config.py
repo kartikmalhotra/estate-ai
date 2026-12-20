@@ -83,9 +83,7 @@ class Settings(BaseSettings):
     rate_limit_chat_per_minute: int = 20
     rate_limit_api_per_minute: int = 240
 
-    @field_validator(
-        "llm_fallback_provider", "anthropic_api_key", "tesseract_cmd", mode="before"
-    )
+    @field_validator("llm_fallback_provider", "anthropic_api_key", "tesseract_cmd", mode="before")
     @classmethod
     def _blank_is_unset(cls, value: object) -> object:
         """Treat an empty env var as absent.
@@ -125,9 +123,7 @@ class Settings(BaseSettings):
             if not self.is_postgres:
                 missing.append("DATABASE_URL (PostgreSQL required in production)")
             if missing:
-                raise ValueError(
-                    "Missing required production configuration: " + ", ".join(missing)
-                )
+                raise ValueError("Missing required production configuration: " + ", ".join(missing))
         return self
 
     @property

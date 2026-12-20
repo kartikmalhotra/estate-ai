@@ -32,7 +32,12 @@ logger = get_logger(__name__)
 
 ALLOWED_CONTENT_TYPES = {
     "application/pdf",
-    "image/jpeg", "image/jpg", "image/png", "image/tiff", "image/webp", "image/bmp",
+    "image/jpeg",
+    "image/jpg",
+    "image/png",
+    "image/tiff",
+    "image/webp",
+    "image/bmp",
 }
 
 
@@ -152,8 +157,7 @@ async def run_ocr(db: AsyncSession, document: Document) -> Document:
     if result.is_empty:
         document.status = DocumentStatus.OCR_FAILED
         document.status_detail = (
-            "No readable text was found. The scan may be blank, upside down or "
-            "too low-resolution."
+            "No readable text was found. The scan may be blank, upside down or too low-resolution."
         )
     else:
         document.status = DocumentStatus.EXTRACTING
@@ -174,13 +178,9 @@ async def run_extraction(
 ) -> DocumentExtraction:
     """Classify if needed, extract fields, and store the attempt."""
     if not document.pages:
-        raise DocumentProcessingError(
-            "Run OCR before extraction.", code="document_not_ocred"
-        )
+        raise DocumentProcessingError("Run OCR before extraction.", code="document_not_ocred")
 
-    call_context = CallContext(
-        purpose=LLMPurpose.DOCUMENT_EXTRACTION, document_id=document.id
-    )
+    call_context = CallContext(purpose=LLMPurpose.DOCUMENT_EXTRACTION, document_id=document.id)
 
     if document.kind is DocumentKind.UNKNOWN:
         kind, confidence = await classify_document(
@@ -254,9 +254,7 @@ async def process_document(
     """OCR then extract, in one call."""
     await run_ocr(db, document)
     if document.status is DocumentStatus.OCR_FAILED:
-        raise DocumentProcessingError(
-            document.status_detail or "OCR failed.", code="ocr_failed"
-        )
+        raise DocumentProcessingError(document.status_detail or "OCR failed.", code="ocr_failed")
     return await run_extraction(db, gateway, document)
 
 
@@ -286,9 +284,7 @@ async def apply_review(
 
     document = await db.scalar(select(Document).where(Document.id == extraction.document_id))
     if document is not None:
-        document.status = (
-            DocumentStatus.VERIFIED if accept else DocumentStatus.NEEDS_REVIEW
-        )
+        document.status = DocumentStatus.VERIFIED if accept else DocumentStatus.NEEDS_REVIEW
     await db.flush()
     logger.info(
         "document.reviewed",

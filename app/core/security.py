@@ -124,9 +124,7 @@ def decode_token(token: str, *, expected_type: TokenType | None = None) -> Token
 
     token_type = payload["typ"]
     if expected_type is not None and token_type != expected_type:
-        raise AuthenticationError(
-            f"Expected a {expected_type} token.", code="token_wrong_type"
-        )
+        raise AuthenticationError(f"Expected a {expected_type} token.", code="token_wrong_type")
 
     try:
         subject = uuid.UUID(payload["sub"])

@@ -130,9 +130,7 @@ async def create_appointment(
 async def read_appointment(
     appointment_id: uuid.UUID, principal: RequireAgent, db: Db
 ) -> AppointmentOut:
-    appointment = await db.scalar(
-        select(Appointment).where(Appointment.id == appointment_id)
-    )
+    appointment = await db.scalar(select(Appointment).where(Appointment.id == appointment_id))
     if appointment is None:
         raise NotFoundError("Appointment not found.")
     return AppointmentOut.model_validate(appointment)
@@ -150,9 +148,7 @@ async def reschedule(
     org: CurrentOrg,
     db: Db,
 ) -> AppointmentOut:
-    appointment = await db.scalar(
-        select(Appointment).where(Appointment.id == appointment_id)
-    )
+    appointment = await db.scalar(select(Appointment).where(Appointment.id == appointment_id))
     if appointment is None:
         raise NotFoundError("Appointment not found.")
 
@@ -173,9 +169,7 @@ async def cancel(
     principal: RequireAgent,
     db: Db,
 ) -> AppointmentOut:
-    appointment = await db.scalar(
-        select(Appointment).where(Appointment.id == appointment_id)
-    )
+    appointment = await db.scalar(select(Appointment).where(Appointment.id == appointment_id))
     if appointment is None:
         raise NotFoundError("Appointment not found.")
 
@@ -213,15 +207,11 @@ async def record_outcome(
             code="invalid_outcome",
         )
 
-    appointment = await db.scalar(
-        select(Appointment).where(Appointment.id == appointment_id)
-    )
+    appointment = await db.scalar(select(Appointment).where(Appointment.id == appointment_id))
     if appointment is None:
         raise NotFoundError("Appointment not found.")
     if appointment.status is AppointmentStatus.CANCELLED:
-        raise ConflictError(
-            "A cancelled visit has no outcome to record.", code="visit_cancelled"
-        )
+        raise ConflictError("A cancelled visit has no outcome to record.", code="visit_cancelled")
 
     appointment.status = payload.status
     appointment.outcome = payload.feedback
@@ -252,13 +242,9 @@ async def record_outcome(
     response_model=list[AvailabilityRuleIn],
     summary="List agents' working hours",
 )
-async def list_availability_rules(
-    principal: RequireAgent, db: Db
-) -> list[AvailabilityRuleIn]:
+async def list_availability_rules(principal: RequireAgent, db: Db) -> list[AvailabilityRuleIn]:
     rows = await db.scalars(
-        select(AgentAvailability).order_by(
-            AgentAvailability.user_id, AgentAvailability.weekday
-        )
+        select(AgentAvailability).order_by(AgentAvailability.user_id, AgentAvailability.weekday)
     )
     return [
         AvailabilityRuleIn(
@@ -306,8 +292,7 @@ async def set_availability_rules(
     }
     if missing := user_ids - known:
         raise NotFoundError(
-            f"Not bookable users of this organisation: "
-            f"{', '.join(str(u) for u in missing)}",
+            f"Not bookable users of this organisation: {', '.join(str(u) for u in missing)}",
             code="unknown_agents",
         )
 
@@ -321,9 +306,7 @@ async def set_availability_rules(
     for rule in rules:
         db.add(AgentAvailability(org_id=principal.org_id, **rule.model_dump()))
     await db.commit()
-    return Message(
-        message=f"Set {len(rules)} availability rule(s) for {len(user_ids)} agent(s)."
-    )
+    return Message(message=f"Set {len(rules)} availability rule(s) for {len(user_ids)} agent(s).")
 
 
 @router.get("/calendar/load", summary="Visit load per agent")

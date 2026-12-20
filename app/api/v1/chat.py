@@ -191,7 +191,8 @@ async def qualify(
         (
             inv.data["appointment"]
             for inv in turn.invocations
-            if inv.name == "book_site_visit" and isinstance(inv.data, dict)
+            if inv.name == "book_site_visit"
+            and isinstance(inv.data, dict)
             and inv.data.get("appointment")
         ),
         None,

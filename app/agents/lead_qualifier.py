@@ -93,9 +93,7 @@ def lead_context_suffix(lead: Lead) -> str:
         known.append(f"timeline: {lead.timeline_months} months")
     if lead.property_types:
         known.append("types: " + ", ".join(lead.property_types))
-    known.append(
-        "consent to contact: " + ("given" if lead.consent_to_contact else "NOT given")
-    )
+    known.append("consent to contact: " + ("given" if lead.consent_to_contact else "NOT given"))
 
     missing = missing_signals(lead)
     lines = [

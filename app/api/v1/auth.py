@@ -108,9 +108,7 @@ async def refresh(payload: RefreshRequest) -> TokenPair:
                 seconds=settings.refresh_token_ttl_seconds
             )
             if issued_before < user.tokens_valid_from:
-                raise AuthenticationError(
-                    "This session has been signed out.", code="token_revoked"
-                )
+                raise AuthenticationError("This session has been signed out.", code="token_revoked")
         return _token_pair(user)
 
 

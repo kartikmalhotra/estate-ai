@@ -24,9 +24,7 @@ class FieldEvidence(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     page: int | None = Field(default=None, description="1-based page number.")
-    quote: str | None = Field(
-        default=None, max_length=400, description="Verbatim supporting text."
-    )
+    quote: str | None = Field(default=None, max_length=400, description="Verbatim supporting text.")
     confidence: float | None = Field(
         default=None, ge=0.0, le=1.0, description="0 to 1, how clearly stated."
     )
@@ -44,8 +42,17 @@ class _Base(BaseModel):
         if isinstance(value, str):
             cleaned = value.strip()
             if cleaned.lower() in {
-                "", "n/a", "na", "none", "null", "not mentioned", "not specified",
-                "not available", "unknown", "-", "--",
+                "",
+                "n/a",
+                "na",
+                "none",
+                "null",
+                "not mentioned",
+                "not specified",
+                "not available",
+                "unknown",
+                "-",
+                "--",
             }:
                 return None
             return cleaned

@@ -87,9 +87,7 @@ async def list_properties(
         db, filters, limit=limit + offset, query_text=q, embedding=embedding
     )
     total = await db.scalar(
-        select(func.count())
-        .select_from(Property)
-        .where(Property.status.in_(LISTABLE_STATUSES))
+        select(func.count()).select_from(Property).where(Property.status.in_(LISTABLE_STATUSES))
     )
     window = listings[offset : offset + limit]
     private = _visible_privately(principal)
@@ -105,18 +103,14 @@ async def list_properties(
 
 
 @router.get("/{property_id}", response_model=PropertyOut, summary="Fetch one listing")
-async def read_property(
-    property_id: uuid.UUID, principal: CurrentPrincipal, db: Db
-) -> PropertyOut:
+async def read_property(property_id: uuid.UUID, principal: CurrentPrincipal, db: Db) -> PropertyOut:
     listing = await get_property(db, property_id)
     if listing is None:
         raise NotFoundError("Listing not found.")
     # Staff can see any listing; the public may only see live ones.
     if not _visible_privately(principal) and not listing.is_listed:
         raise NotFoundError("Listing not found.")
-    return PropertyOut(
-        **serialize_property(listing, include_private=_visible_privately(principal))
-    )
+    return PropertyOut(**serialize_property(listing, include_private=_visible_privately(principal)))
 
 
 @router.post(
@@ -125,9 +119,7 @@ async def read_property(
     status_code=status.HTTP_201_CREATED,
     summary="Add a listing",
 )
-async def create_property(
-    payload: PropertyCreate, principal: RequireAgent, db: Db
-) -> PropertyOut:
+async def create_property(payload: PropertyCreate, principal: RequireAgent, db: Db) -> PropertyOut:
     if await get_property_by_reference(db, payload.reference_code):
         raise ConflictError(
             f"A listing with reference '{payload.reference_code}' already exists.",
@@ -177,9 +169,7 @@ async def update_property(
 
 
 @router.delete("/{property_id}", response_model=Message, summary="Withdraw a listing")
-async def withdraw_property(
-    property_id: uuid.UUID, principal: RequireManager, db: Db
-) -> Message:
+async def withdraw_property(property_id: uuid.UUID, principal: RequireManager, db: Db) -> Message:
     """Withdraws rather than deletes.
 
     Enquiries, visits and documents reference a listing; deleting the row

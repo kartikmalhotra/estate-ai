@@ -233,17 +233,12 @@ def get_embedding_provider() -> LLMProvider:
 def build_gateway(sink: TelemetrySink | None = None) -> LLMGateway:
     primary = get_provider(settings.llm_provider)
     fallback: LLMProvider | None = None
-    if (
-        settings.llm_fallback_provider
-        and settings.llm_fallback_provider != settings.llm_provider
-    ):
+    if settings.llm_fallback_provider and settings.llm_fallback_provider != settings.llm_provider:
         try:
             fallback = get_provider(settings.llm_fallback_provider)
         except LLMError:
             # A missing fallback should not stop the service from starting.
-            logger.warning(
-                "llm.fallback_unavailable", provider=settings.llm_fallback_provider
-            )
+            logger.warning("llm.fallback_unavailable", provider=settings.llm_fallback_provider)
     return LLMGateway(primary=primary, fallback=fallback, sink=sink)
 
 

@@ -257,9 +257,7 @@ async def pipeline_summary(principal: RequireAgent, db: Db) -> dict:
         for status_value, count, mean_score, budget_total in rows
     }
     temperatures = (
-        await db.execute(
-            select(Lead.temperature, func.count(Lead.id)).group_by(Lead.temperature)
-        )
+        await db.execute(select(Lead.temperature, func.count(Lead.id)).group_by(Lead.temperature))
     ).all()
 
     return {

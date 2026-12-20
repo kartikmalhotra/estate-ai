@@ -28,7 +28,12 @@ logger = get_logger(__name__)
 TEXT_LAYER_MIN_CHARS = 120
 
 SUPPORTED_IMAGE_TYPES = {
-    "image/jpeg", "image/jpg", "image/png", "image/tiff", "image/webp", "image/bmp",
+    "image/jpeg",
+    "image/jpg",
+    "image/png",
+    "image/tiff",
+    "image/webp",
+    "image/bmp",
 }
 SUPPORTED_PDF_TYPES = {"application/pdf"}
 
@@ -193,9 +198,7 @@ def _extract_pdf(path: Path) -> OcrResult:
                 layer_text = ""
 
             if len(layer_text) >= TEXT_LAYER_MIN_CHARS:
-                pages.append(
-                    PageText(page=page_number, text=layer_text, source="text_layer")
-                )
+                pages.append(PageText(page=page_number, text=layer_text, source="text_layer"))
                 continue
 
             # Scanned page: render and OCR it.

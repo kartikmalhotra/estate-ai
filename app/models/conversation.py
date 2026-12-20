@@ -74,9 +74,7 @@ class Message(Base, UUIDPrimaryKeyMixin, TimestampMixin, TenantScoped):
     """
 
     __tablename__ = "messages"
-    __extra_table_args__ = (
-        Index("ix_messages_conversation", "conversation_id", "created_at"),
-    )
+    __extra_table_args__ = (Index("ix_messages_conversation", "conversation_id", "created_at"),)
 
     conversation_id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("conversations.id", ondelete="CASCADE"), nullable=False

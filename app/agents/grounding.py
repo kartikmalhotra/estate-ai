@@ -26,9 +26,7 @@ logger = get_logger(__name__)
 REFERENCE_PATTERN = re.compile(r"\b[A-Z]{2,5}-[A-Z0-9]{1,8}\b")
 
 # Tools that put real listing facts into the context.
-RETRIEVAL_TOOLS = frozenset(
-    {"search_listings", "get_listing_details", "compare_listings"}
-)
+RETRIEVAL_TOOLS = frozenset({"search_listings", "get_listing_details", "compare_listings"})
 
 # Tools that compute figures. An answer quoting a loan amount after calling
 # one of these is grounded even though it retrieved no listing — the number
@@ -38,15 +36,16 @@ CALCULATION_TOOLS = frozenset({"calculate_emi", "estimate_budget"})
 # Phrases asserting that specific stock exists. Checked only when the turn
 # retrieved nothing.
 _STOCK_CLAIM_PATTERNS = (
-    re.compile(r"\b(?:here are|i found|we have|i have)\b.{0,40}\b"
-               r"(?:listing|propert|option|home|flat|apartment|villa|unit)", re.I),
+    re.compile(
+        r"\b(?:here are|i found|we have|i have)\b.{0,40}\b"
+        r"(?:listing|propert|option|home|flat|apartment|villa|unit)",
+        re.I,
+    ),
     re.compile(r"\b\d+\s*(?:bhk|bedroom)\b.{0,60}\b(?:₹|rs\.?|lakh|crore)", re.I),
 )
 
 # A bare price, which is only suspicious when nothing computed or retrieved it.
-_BARE_PRICE_PATTERN = re.compile(
-    r"\b(?:₹|rs\.?)\s?[\d,.]+\s*(?:lakh|crore|cr\b)", re.I
-)
+_BARE_PRICE_PATTERN = re.compile(r"\b(?:₹|rs\.?)\s?[\d,.]+\s*(?:lakh|crore|cr\b)", re.I)
 
 
 @dataclass(slots=True)

@@ -71,9 +71,7 @@ class DocumentDetail(BaseModel):
 
 class DocumentUploadResponse(BaseModel):
     document: DocumentOut
-    queued: bool = Field(
-        description="True when processing was handed to the background worker."
-    )
+    queued: bool = Field(description="True when processing was handed to the background worker.")
     message: str
 
 

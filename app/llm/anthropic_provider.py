@@ -28,9 +28,7 @@ class AnthropicProvider(LLMProvider):
     def __init__(self, api_key: str | None = None, model: str | None = None) -> None:
         key = api_key or settings.anthropic_api_key
         if not key:
-            raise LLMError(
-                "ANTHROPIC_API_KEY is not configured.", code="llm_not_configured"
-            )
+            raise LLMError("ANTHROPIC_API_KEY is not configured.", code="llm_not_configured")
         self.default_model = model or settings.anthropic_model
         self._client = AsyncAnthropic(
             api_key=key,
@@ -77,7 +75,7 @@ class AnthropicProvider(LLMProvider):
                         "name": call.name,
                         "input": call.arguments,
                     }
-                for call in message.tool_calls
+                    for call in message.tool_calls
                 )
                 rendered.append({"role": "assistant", "content": blocks})
                 continue
@@ -100,9 +98,7 @@ class AnthropicProvider(LLMProvider):
 
     # --- Interface ---------------------------------------------------------
 
-    async def complete(
-        self, request: CompletionRequest, *, model: str | None = None
-    ) -> Completion:
+    async def complete(self, request: CompletionRequest, *, model: str | None = None) -> Completion:
         chosen = model or self.default_model
         system = request.system or ""
         if request.json_mode:
@@ -129,9 +125,7 @@ class AnthropicProvider(LLMProvider):
             # A 4xx other than 429 means we sent something wrong, and retrying
             # will not help — report it as a bad request, not an outage.
             if status == 429:
-                raise LLMError(
-                    "Anthropic rate limit reached.", code="llm_rate_limited"
-                ) from exc
+                raise LLMError("Anthropic rate limit reached.", code="llm_rate_limited") from exc
             if status >= 500:
                 raise LLMError(
                     f"Anthropic returned a server error ({status}).", code="llm_upstream_error"

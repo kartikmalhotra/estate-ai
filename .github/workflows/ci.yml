@@ -1,0 +1,126 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.11"
+
+jobs:
+  lint:
+    name: Lint and types
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv pip install --system -e ".[dev]"
+      - name: Ruff
+        run: ruff check app tests scripts
+      - name: Ruff format
+        run: ruff format --check app tests scripts
+      - name: Mypy
+        # Advisory for now: the codebase is not fully annotated, and a failing
+        # gate that is always red stops being read.
+        continue-on-error: true
+        run: mypy app
+
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv pip install --system -e ".[dev]"
+      - name: Install tesseract
+        # The OCR tests exercise the real engine rather than a mock.
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng
+      - name: Pytest
+        # The suite runs on SQLite and needs no services.
+        run: pytest --cov=app --cov-report=term-missing --cov-report=xml -q
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: coverage.xml
+
+  migrations:
+    name: Migrations against PostgreSQL
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: estate
+          POSTGRES_PASSWORD: estate
+          POSTGRES_DB: estate
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U estate -d estate"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql+asyncpg://estate:estate@127.0.0.1:5432/estate
+      SECRET_KEY: ci-only-secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv pip install --system -e ".[dev]"
+      - name: Create the least-privilege application role
+        # Without it the row-level security policies have nothing to apply to.
+        run: psql "postgresql://estate:estate@127.0.0.1:5432/estate" -f scripts/db/01_app_role.sql
+      - name: Upgrade
+        run: alembic upgrade head
+      - name: No model/migration drift
+        # Fails if a model changed without a migration, which is the mistake
+        # that only shows up on someone else's deploy.
+        run: alembic check
+      - name: Downgrade and re-upgrade
+        run: |
+          alembic downgrade base
+          alembic upgrade head
+      - name: Row-level security actually isolates tenants
+        run: python scripts/verify_rls.py
+
+  build:
+    name: Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runtime
+          push: false
+          load: true
+          tags: estate-ai:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Image starts and answers its liveness probe
+        run: |
+          docker run -d --name estate-ci -p 8000:8000 \
+            -e SECRET_KEY=ci-only-secret \
+            -e DATABASE_URL=sqlite+aiosqlite:///./ci.db \
+            -e LLM_PROVIDER=openai_compat \
+            estate-ai:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/health/live; then
+              echo "; container is live"; exit 0
+            fi
+            sleep 2
+          done
+          echo "container did not become live"; docker logs estate-ci; exit 1

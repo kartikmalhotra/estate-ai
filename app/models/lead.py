@@ -68,9 +68,7 @@ class Lead(Base, UUIDPrimaryKeyMixin, TimestampMixin, TenantScoped):
     budget_min: Mapped[float | None] = mapped_column(Float)
     budget_max: Mapped[float | None] = mapped_column(Float)
     bedrooms_min: Mapped[int | None] = mapped_column(Integer)
-    preferred_cities: Mapped[list[str]] = mapped_column(
-        JSONColumn(), default=list, nullable=False
-    )
+    preferred_cities: Mapped[list[str]] = mapped_column(JSONColumn(), default=list, nullable=False)
     preferred_localities: Mapped[list[str]] = mapped_column(
         JSONColumn(), default=list, nullable=False
     )
@@ -99,9 +97,7 @@ class Lead(Base, UUIDPrimaryKeyMixin, TimestampMixin, TenantScoped):
     consent_recorded_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime())
     do_not_disturb: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
-    last_activity_at: Mapped[dt.datetime | None] = mapped_column(
-        UTCDateTime(), index=True
-    )
+    last_activity_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime(), index=True)
     lost_reason: Mapped[str | None] = mapped_column(String(240))
 
     activities: Mapped[list[LeadActivity]] = relationship(

@@ -164,9 +164,9 @@ async def find_available_slots(
             for window in by_agent_weekday.get((agent.id, day.weekday()), []):
                 # Localised then converted, so DST shifts resolve correctly.
                 cursor = dt.datetime.combine(day, window.start_time, tzinfo=tz).astimezone(dt.UTC)
-                window_close = dt.datetime.combine(
-                    day, window.end_time, tzinfo=tz
-                ).astimezone(dt.UTC)
+                window_close = dt.datetime.combine(day, window.end_time, tzinfo=tz).astimezone(
+                    dt.UTC
+                )
 
                 while cursor + dt.timedelta(minutes=duration) <= window_close:
                     slot_end = cursor + dt.timedelta(minutes=duration)
@@ -241,9 +241,7 @@ async def book_visit(
         )
         match = next((s for s in candidates if s.starts_at == starts_at), None)
         if match is None:
-            raise ConflictError(
-                "No agent is free at that time.", code="no_agent_available"
-            )
+            raise ConflictError("No agent is free at that time.", code="no_agent_available")
         agent = await db.scalar(select(User).where(User.id == match.agent_user_id))
 
     if agent is None:

@@ -40,9 +40,16 @@
       <div class="search-layout">
         <div class="assistant-card">
           <div class="assistant-head"><div class="agent-avatar">h<span>✦</span></div><div><strong>Your Haven advisor</strong><small><span class="online-dot"></span> Here to help</small></div><button class="more-button" aria-label="More options">···</button></div>
-          <div class="chat-body" id="chat-body" aria-live="polite"><div class="chat-message agent-message"><span class="message-avatar">h</span><div><p>Hi there! What does your next home look like? Share a city, budget, or anything you have in mind.</p><time>Just now</time></div></div><div class="suggestions"><button type="button" data-prompt="2 bedroom apartment in Pune under ₹1 crore">2 bed in Pune under ₹1 Cr</button><button type="button" data-prompt="Show me available homes">Browse all homes</button></div></div>
+          <div class="chat-body" id="chat-body" aria-live="polite"><div class="chat-message agent-message"><span class="message-avatar">h</span><div><p>Hi there! What does your next home look like? Share a city, budget, or anything you have in mind — I only ever quote listings that are actually on our books.</p><time>Just now</time></div></div><div class="suggestions"><button type="button" data-prompt="2 bedroom apartment in Pune under ₹1 crore">2 bed in Pune under ₹1 Cr</button><button type="button" data-prompt="Show me available homes">Browse all homes</button><button type="button" data-prompt="What EMI would a 95 lakh home work out to?">EMI on ₹95 lakh</button></div></div>
           <form class="chat-form" id="chat-form"><input id="chat-input" name="message" autocomplete="off" placeholder="Tell us what you’re looking for…" aria-label="Tell us what you’re looking for"><button type="submit" aria-label="Send message">↑</button></form>
           <div class="assistant-foot"><span>✦</span> Thoughtful matches, made for you</div>
+          <div class="key-control" id="api-key-control">
+            <label for="api-key-input">Demo key</label>
+            <input id="api-key-input" type="password" autocomplete="off" spellcheck="false"
+                   placeholder="eak_… from scripts/seed.py" aria-label="Publishable API key">
+            <button type="button">Save</button>
+            <small class="key-status"></small>
+          </div>
         </div>
         <div class="results-panel" id="homes"><div class="results-head"><div><span class="section-kicker">A FEW PLACES TO START</span><h3 id="results-title">Places with potential</h3></div><button class="view-all" id="refresh-listings">Refresh listings <span>↻</span></button></div><div class="listing-grid" id="listing-grid"><div class="empty-state"><span>⌂</span><strong>Your next chapter starts here.</strong><p>Tell our advisor what you’re looking for to see matching places.</p></div></div></div>
       </div>

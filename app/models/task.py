@@ -79,9 +79,7 @@ class OutboundMessage(Base, UUIDPrimaryKeyMixin, TimestampMixin, TenantScoped):
     __extra_table_args__ = (
         Index("ix_outbound_messages_lead", "lead_id", "created_at"),
         Index("ix_outbound_messages_status", "org_id", "status"),
-        UniqueConstraint(
-            "org_id", "provider_message_id", name="uq_outbound_messages_provider_id"
-        ),
+        UniqueConstraint("org_id", "provider_message_id", name="uq_outbound_messages_provider_id"),
     )
 
     lead_id: Mapped[uuid.UUID | None] = mapped_column(
