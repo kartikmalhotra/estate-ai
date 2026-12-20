@@ -23,6 +23,7 @@ from app.api.v1 import (
     health,
     leads,
     properties,
+    webhooks,
 )
 from app.core.config import settings
 from app.core.logging import configure_logging, get_logger
@@ -84,7 +85,16 @@ def create_app() -> FastAPI:
     register_exception_handlers(app)
 
     app.include_router(health.router)
-    for module in (auth, properties, leads, chat, appointments, documents, dashboard):
+    for module in (
+        auth,
+        properties,
+        leads,
+        chat,
+        appointments,
+        documents,
+        dashboard,
+        webhooks,
+    ):
         app.include_router(module.router)
 
     if WEB_DIR.is_dir():

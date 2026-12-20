@@ -82,6 +82,10 @@ class Message(Base, UUIDPrimaryKeyMixin, TimestampMixin, TenantScoped):
     role: Mapped[MessageRole] = mapped_column(StringEnum(MessageRole), nullable=False)
     content: Mapped[str] = mapped_column(Text, default="", nullable=False)
 
+    # The provider's own id for an inbound message; null for anything this
+    # system generated. Carries the deduplication constraint above.
+    external_id: Mapped[str | None] = mapped_column(String(128))
+
     tool_calls: Mapped[list[dict[str, Any]]] = mapped_column(
         JSONColumn(), default=list, nullable=False
     )

@@ -24,9 +24,18 @@ from app.core.context import acting_as
 from app.core.logging import configure_logging, get_logger
 from app.db.session import dispose_engine, platform_session, session_scope
 from app.llm.gateway import build_gateway, close_providers
-from app.models import Appointment, Document, Lead, Organization, Task
+from app.models import (
+    Appointment,
+    Conversation,
+    Document,
+    Lead,
+    Organization,
+    OutboundMessage,
+    Task,
+)
 from app.models.enums import (
     AppointmentStatus,
+    DeliveryStatus,
     DocumentStatus,
     LeadStatus,
     TaskKind,
@@ -272,37 +281,190 @@ async def mark_task_done(ctx: dict[str, Any], org_id: str, task_id: str) -> dict
             return {"status": "done"}
 
 
+async def reply_to_inbound_job(
+    ctx: dict[str, Any],
+    org_id: str,
+    conversation_id: str,
+    lead_id: str,
+    provider: str,
+) -> dict[str, Any]:
+    """Answer a message that arrived over WhatsApp, SMS or a call transcript.
+
+    Runs here rather than in the webhook because providers time out in
+    seconds and an agent loop takes longer than that; a slow 200 means the
+    provider retries and the buyer is answered twice.
+
+    Sending is skipped unless the lead has consented to contact. An inbound
+    message is a strong signal, but it is not the same as an opt-in, and the
+    qualifier records consent explicitly when it is given.
+    """
+    from app.agents.lead_qualifier import build_lead_qualifier, run_qualifier_turn
+    from app.agents.tools.registry import ToolContext
+    from app.channels.base import ChannelConfigurationError
+    from app.channels.registry import get_adapter, send_credentials
+    from app.llm.gateway import CallContext
+    from app.models.enums import LLMPurpose
+    from app.services.conversation_service import (
+        cited_references,
+        load_history,
+        record_assistant_turn,
+    )
+
+    org_uuid = uuid.UUID(org_id)
+    conversation_uuid = uuid.UUID(conversation_id)
+    lead_uuid = uuid.UUID(lead_id)
+    gateway = ctx["gateway"]
+
+    with acting_as(org_uuid):
+        async with session_scope() as session:
+            organization = await session.scalar(
+                select(Organization).where(Organization.id == org_uuid)
+            )
+            conversation = await session.scalar(
+                select(Conversation).where(Conversation.id == conversation_uuid)
+            )
+            lead = await session.scalar(select(Lead).where(Lead.id == lead_uuid))
+            if organization is None or conversation is None or lead is None:
+                logger.warning("worker.reply_target_missing", conversation=conversation_id)
+                return {"status": "missing"}
+
+            if conversation.needs_human:
+                # A human has taken over; the agent must not talk over them.
+                logger.info("worker.reply_skipped_handoff", conversation=conversation_id)
+                return {"status": "handed_off"}
+
+            history = await load_history(session, conversation.id)
+            if not history:
+                return {"status": "no_history"}
+
+            agent = build_lead_qualifier(gateway, organization)
+            turn, verdict = await run_qualifier_turn(
+                agent,
+                lead,
+                history,
+                tool_context=ToolContext(
+                    db=session,
+                    org_id=org_uuid,
+                    lead_id=lead.id,
+                    conversation_id=conversation.id,
+                    channel=str(conversation.channel),
+                ),
+                call_context=CallContext(
+                    purpose=LLMPurpose.LEAD_QUALIFICATION,
+                    conversation_id=conversation.id,
+                    lead_id=lead.id,
+                ),
+                known_references=await cited_references(session, conversation.id),
+            )
+            await record_assistant_turn(session, conversation, turn)
+
+            reply = turn.content.strip()
+            if not reply:
+                return {"status": "empty_reply"}
+
+            outbound = OutboundMessage(
+                org_id=org_uuid,
+                lead_id=lead.id,
+                channel=conversation.channel,
+                to_address=lead.phone or conversation.external_ref or "",
+                body=reply,
+                provider=provider,
+                status=DeliveryStatus.QUEUED,
+            )
+            session.add(outbound)
+
+            if not lead.is_contactable:
+                outbound.status = DeliveryStatus.SUPPRESSED
+                outbound.failed_reason = "No consent to contact on record."
+                logger.info("worker.reply_suppressed_no_consent", lead=lead_id)
+                return {"status": "suppressed", "grounded": verdict.grounded}
+
+            try:
+                adapter = get_adapter(provider, organization)
+                credentials = send_credentials(organization, provider)
+            except ChannelConfigurationError as exc:
+                outbound.status = DeliveryStatus.FAILED
+                outbound.failed_reason = str(exc)[:500]
+                logger.warning("worker.reply_unconfigured", error=str(exc))
+                return {"status": "unconfigured"}
+
+            result = await adapter.send(
+                to=outbound.to_address, text=reply, credentials=credentials
+            )
+            if result.accepted:
+                outbound.status = DeliveryStatus.SENT
+                outbound.sent_at = dt.datetime.now(dt.UTC)
+                outbound.provider_message_id = result.provider_message_id
+            else:
+                outbound.status = DeliveryStatus.FAILED
+                outbound.failed_reason = (result.error or "unknown")[:500]
+
+            return {
+                "status": str(outbound.status),
+                "grounded": verdict.grounded,
+                "tools": turn.used_tools,
+            }
+
+
 # --- Enqueueing -------------------------------------------------------------
 
 
-async def enqueue_document_processing(org_id: uuid.UUID, document_id: uuid.UUID) -> bool:
-    """Hand a document to the worker. Returns False if Redis is unreachable.
+async def _enqueue(job: str, *args: Any, job_id: str | None = None) -> bool:
+    """Push a job onto the queue. False means Redis was unreachable.
 
-    The caller decides what to do about that; the document is already stored,
-    so the upload itself has not failed.
+    Callers decide what that means: an upload is already stored, so a failed
+    enqueue is recoverable, while an unanswered buyer message is not — which
+    is why the inbound path logs it at a higher level.
     """
     from arq import create_pool
 
     try:
         pool = await create_pool(_redis_settings())
     except Exception as exc:
-        logger.warning("worker.enqueue_failed", error=str(exc), document_id=str(document_id))
+        logger.warning("worker.enqueue_failed", job=job, error=str(exc))
         return False
-
     try:
-        await pool.enqueue_job(
-            "process_document_job",
-            str(org_id),
-            str(document_id),
-            # Deduplicates if the same document is submitted twice.
-            _job_id=f"document:{document_id}",
-        )
+        await pool.enqueue_job(job, *args, _job_id=job_id)
     except Exception as exc:
-        logger.warning("worker.enqueue_failed", error=str(exc), document_id=str(document_id))
+        logger.warning("worker.enqueue_failed", job=job, error=str(exc))
         return False
     finally:
         await pool.aclose()
     return True
+
+
+async def enqueue_inbound_reply(
+    org_id: uuid.UUID, conversation_id: uuid.UUID, lead_id: uuid.UUID, provider: str
+) -> bool:
+    """Queue a reply to an inbound message."""
+    queued = await _enqueue(
+        "reply_to_inbound_job",
+        str(org_id),
+        str(conversation_id),
+        str(lead_id),
+        provider,
+    )
+    if not queued:
+        # The buyer is waiting and nothing else will pick this up.
+        logger.error(
+            "worker.inbound_reply_not_queued", conversation_id=str(conversation_id)
+        )
+    return queued
+
+
+async def enqueue_document_processing(org_id: uuid.UUID, document_id: uuid.UUID) -> bool:
+    """Hand a document to the worker. Returns False if Redis is unreachable.
+
+    The caller decides what to do about that; the document is already
+    stored, so the upload itself has not failed.
+    """
+    return await _enqueue(
+        "process_document_job",
+        str(org_id),
+        str(document_id),
+        # Deduplicates if the same document is submitted twice.
+        job_id=f"document:{document_id}",
+    )
 
 
 # --- Worker lifecycle --------------------------------------------------------
@@ -328,6 +490,7 @@ class WorkerSettings:
 
     functions: ClassVar[list] = [
         process_document_job,
+        reply_to_inbound_job,
         send_visit_reminders,
         queue_stale_lead_followups,
         expire_overdue_visits,
