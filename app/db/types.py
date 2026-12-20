@@ -6,10 +6,11 @@ services, which means any Postgres-specific type needs a portable variant.
 
 from __future__ import annotations
 
+import datetime as dt
 from typing import Any
 
 from pgvector.sqlalchemy import Vector as PGVector
-from sqlalchemy import JSON, Text, TypeDecorator
+from sqlalchemy import JSON, DateTime, Text, TypeDecorator
 from sqlalchemy.dialects.postgresql import JSONB
 
 
@@ -56,3 +57,40 @@ class StringEnum(TypeDecorator):
             return self.enum_class(value)
         except ValueError:
             return value
+
+
+class UTCDateTime(TypeDecorator):
+    """A timestamp that is always timezone-aware UTC on the way out.
+
+    PostgreSQL returns ``timestamptz`` as an aware datetime; SQLite has no
+    timezone type and hands back a naive one. Mixing the two raises
+    ``TypeError: can't compare offset-naive and offset-aware datetimes`` at
+    whatever unlucky line first compares a stored time with ``now()`` — which
+    in this codebase was the appointment overlap check.
+
+    Normalising here means no caller has to remember which backend it is
+    talking to.
+    """
+
+    impl = DateTime(timezone=True)
+    cache_ok = True
+
+    def process_bind_param(
+        self, value: dt.datetime | None, dialect: object
+    ) -> dt.datetime | None:
+        if value is None:
+            return None
+        if value.tzinfo is None:
+            # A naive value from application code is taken as UTC rather than
+            # silently stored with an unknown offset.
+            return value.replace(tzinfo=dt.UTC)
+        return value.astimezone(dt.UTC)
+
+    def process_result_value(
+        self, value: dt.datetime | None, dialect: object
+    ) -> dt.datetime | None:
+        if value is None:
+            return None
+        if value.tzinfo is None:
+            return value.replace(tzinfo=dt.UTC)
+        return value.astimezone(dt.UTC)

@@ -40,6 +40,9 @@ dev = [
     "mypy>=1.13,<2.0",
     "respx>=0.22,<0.23",
     "freezegun>=1.5,<2.0",
+    # Renders the synthetic labelled document corpus the extraction evals
+    # score against; not needed at runtime.
+    "reportlab>=4.2,<5.0",
 ]
 
 [build-system]

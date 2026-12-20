@@ -14,7 +14,6 @@ from typing import Any
 
 from sqlalchemy import (
     Boolean,
-    DateTime,
     Float,
     ForeignKey,
     Index,
@@ -27,7 +26,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, TenantScoped, TimestampMixin, UUIDPrimaryKeyMixin
-from app.db.types import JSONColumn, StringEnum
+from app.db.types import JSONColumn, StringEnum, UTCDateTime
 from app.models.enums import DocumentKind, DocumentStatus
 
 
@@ -146,7 +145,7 @@ class DocumentExtraction(Base, UUIDPrimaryKeyMixin, TimestampMixin, TenantScoped
     reviewed_by_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
     )
-    reviewed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    reviewed_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime())
     review_notes: Mapped[str | None] = mapped_column(Text)
     # What a human said the answer should have been. Every correction here is
     # a labelled example the accuracy eval can be extended with.

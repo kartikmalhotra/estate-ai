@@ -10,7 +10,6 @@ from sqlalchemy import (
     Boolean,
     CheckConstraint,
     Date,
-    DateTime,
     Float,
     ForeignKey,
     Index,
@@ -24,7 +23,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.config import settings
 from app.db.base import Base, TenantScoped, TimestampMixin, UUIDPrimaryKeyMixin
-from app.db.types import EmbeddingColumn, JSONColumn, StringEnum
+from app.db.types import EmbeddingColumn, JSONColumn, StringEnum, UTCDateTime
 from app.models.enums import (
     FurnishingStatus,
     ListingType,
@@ -104,7 +103,7 @@ class Property(Base, UUIDPrimaryKeyMixin, TimestampMixin, TenantScoped):
     # target so we do not have to concatenate columns at query time.
     search_document: Mapped[str] = mapped_column(Text, default="", nullable=False)
     embedding = mapped_column(EmbeddingColumn(settings.embedding_dimensions), nullable=True)
-    embedding_updated_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    embedding_updated_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime())
 
     organization: Mapped[Organization] = relationship(back_populates="properties")
     media: Mapped[list[PropertyMedia]] = relationship(

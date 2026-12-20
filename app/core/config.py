@@ -52,7 +52,9 @@ class Settings(BaseSettings):
     # --- Language models ---------------------------------------------------
     llm_provider: LLMProvider = "anthropic"
     llm_fallback_provider: LLMProvider | None = "openai_compat"
-    llm_timeout_seconds: float = 90.0
+    # Extraction over a long deed on a self-hosted 7B model measured at
+    # ~120s per pass, so the default has to clear that comfortably.
+    llm_timeout_seconds: float = 240.0
     llm_max_retries: int = 2
     llm_max_tool_iterations: int = 8
 

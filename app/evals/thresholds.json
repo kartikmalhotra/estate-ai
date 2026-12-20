@@ -1,0 +1,18 @@
+{
+  "_comment": "CI gates for the extraction eval. Quality gates apply to every provider; latency and cost are overridden per provider because a self-hosted 7B model on CPU and a hosted model are minutes apart. Set from measured baselines, not aspiration: a gate nobody can meet gets disabled, and one that never fails tells you nothing.",
+  "default": {
+    "min_field_accuracy": 0.90,
+    "max_fabrication_rate": 0.03,
+    "min_red_flag_recall": 0.70,
+    "max_false_alarm_rate": 0.15,
+    "max_p95_latency_ms": 60000,
+    "max_mean_cost_usd": 0.25
+  },
+  "providers": {
+    "openai_compat": {
+      "_comment": "Measured on qwen2.5:7b via Ollama on an M-series laptop at concurrency 2. A vLLM deployment on a GPU should be tightened well below this.",
+      "max_p95_latency_ms": 300000,
+      "max_mean_cost_usd": 0.0
+    }
+  }
+}

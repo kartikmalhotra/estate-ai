@@ -14,6 +14,7 @@ from typing import Any
 import httpx
 from tenacity import (
     AsyncRetrying,
+    RetryError,
     retry_if_exception_type,
     stop_after_attempt,
     wait_exponential,
@@ -108,42 +109,55 @@ class OpenAICompatProvider(LLMProvider):
         ]
 
     async def _post(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
-        """POST with bounded retries on transport faults and 5xx."""
-        attempt_errors: list[Exception] = []
-        async for attempt in AsyncRetrying(
-            stop=stop_after_attempt(settings.llm_max_retries + 1),
-            wait=wait_exponential(multiplier=0.5, max=6),
-            retry=retry_if_exception_type((httpx.TransportError, httpx.HTTPStatusError)),
-            reraise=False,
-        ):
-            with attempt:
-                try:
-                    response = await self._client.post(path, json=payload)
-                    response.raise_for_status()
-                except httpx.HTTPStatusError as exc:
-                    # Only retry if the server is at fault; a 400 means our
-                    # payload is wrong and will be wrong again next time.
-                    if exc.response.status_code < 500:
+        """POST with bounded retries on transport faults and 5xx.
+
+        Every failure leaves here as an ``LLMError`` or ``LLMContentError``.
+        Tenacity's own ``RetryError`` must not escape: callers branch on our
+        error taxonomy to decide whether to fall back to another provider, and
+        an unrecognised exception type would bypass that entirely.
+        """
+        try:
+            async for attempt in AsyncRetrying(
+                stop=stop_after_attempt(settings.llm_max_retries + 1),
+                wait=wait_exponential(multiplier=0.5, max=6),
+                retry=retry_if_exception_type((httpx.TransportError, httpx.HTTPStatusError)),
+                reraise=False,
+            ):
+                with attempt:
+                    try:
+                        response = await self._client.post(path, json=payload)
+                        response.raise_for_status()
+                    except httpx.HTTPStatusError as exc:
+                        # Only retry if the server is at fault; a 400 means our
+                        # payload is wrong and will be wrong again next time.
+                        if exc.response.status_code < 500:
+                            raise LLMContentError(
+                                f"The model server rejected the request "
+                                f"({exc.response.status_code}): "
+                                f"{exc.response.text[:200]}",
+                                code="llm_request_rejected",
+                            ) from exc
+                        raise
+                    try:
+                        return response.json()
+                    except json.JSONDecodeError as exc:
                         raise LLMContentError(
-                            f"The model server rejected the request "
-                            f"({exc.response.status_code}): "
-                            f"{exc.response.text[:200]}",
-                            code="llm_request_rejected",
+                            "The model server returned a non-JSON body."
                         ) from exc
-                    attempt_errors.append(exc)
-                    raise
-                except httpx.TransportError as exc:
-                    attempt_errors.append(exc)
-                    raise
-                try:
-                    return response.json()
-                except json.JSONDecodeError as exc:
-                    raise LLMContentError(
-                        "The model server returned a non-JSON body."
-                    ) from exc
+        except RetryError as exc:
+            cause = exc.last_attempt.exception() if exc.last_attempt else None
+            detail = f"{type(cause).__name__}: {cause}" if cause else "unknown"
+            raise LLMError(
+                f"The model server at {self._base_url} did not respond "
+                f"after {settings.llm_max_retries + 1} attempts ({detail}).",
+                code="llm_unreachable",
+            ) from exc
+
+        # AsyncRetrying always either returns, raises or exhausts; this guards
+        # against a future tenacity change leaving the loop without a value.
         raise LLMError(
             f"Could not reach the model server at {self._base_url}.",
-            details={"attempts": len(attempt_errors)},
+            code="llm_unreachable",
         )
 
     # --- Interface ---------------------------------------------------------

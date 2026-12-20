@@ -7,7 +7,6 @@ import uuid
 from typing import Any
 
 from sqlalchemy import (
-    DateTime,
     Float,
     ForeignKey,
     Index,
@@ -20,7 +19,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, TenantScoped, TimestampMixin, UUIDPrimaryKeyMixin
-from app.db.types import JSONColumn, StringEnum
+from app.db.types import JSONColumn, StringEnum, UTCDateTime
 from app.models.enums import Channel, ConversationStatus, MessageRole
 
 
@@ -51,8 +50,8 @@ class Conversation(Base, UUIDPrimaryKeyMixin, TimestampMixin, TenantScoped):
         Uuid(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
     )
     handoff_reason: Mapped[str | None] = mapped_column(String(240))
-    handed_off_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
-    last_message_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    handed_off_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime())
+    last_message_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime())
     message_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
     messages: Mapped[list[Message]] = relationship(

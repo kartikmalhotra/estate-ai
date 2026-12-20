@@ -1,0 +1,764 @@
+{
+  "provider": "openai_compat",
+  "model": "qwen2.5:7b",
+  "started_at": "2026-12-20T10:48:55.796964+00:00",
+  "duration_seconds": 520.92,
+  "document_count": 6,
+  "completed": 6,
+  "failed": 0,
+  "metrics": {
+    "field_accuracy": 0.9706,
+    "fabrication_rate": 0.0085,
+    "miss_rate": 0.0,
+    "red_flag_recall": 0.6667,
+    "false_alarm_rate": 0.0,
+    "review_rate": 0.3333,
+    "p50_latency_ms": 176098,
+    "p95_latency_ms": 212918,
+    "mean_cost_usd": 0.0,
+    "total_cost_usd": 0.0
+  },
+  "by_kind": {
+    "lease_agreement": {
+      "documents": 1,
+      "field_accuracy": 0.9375,
+      "mean_latency_ms": 125834
+    },
+    "sale_deed": {
+      "documents": 5,
+      "field_accuracy": 0.9767,
+      "mean_latency_ms": 181201
+    }
+  },
+  "by_rendering": {
+    "scanned_image": {
+      "documents": 4,
+      "field_accuracy": 0.9701,
+      "mean_latency_ms": 162216
+    },
+    "text_pdf": {
+      "documents": 2,
+      "field_accuracy": 0.9714,
+      "mean_latency_ms": 191487
+    }
+  },
+  "worst_fields": [
+    {
+      "field": "property_address",
+      "accuracy": 0.8333,
+      "attempted": 6,
+      "correct": 5,
+      "wrong": 1,
+      "missed": 0,
+      "fabricated": 0
+    },
+    {
+      "field": "execution_date",
+      "accuracy": 1.0,
+      "attempted": 5,
+      "correct": 5,
+      "wrong": 0,
+      "missed": 0,
+      "fabricated": 0
+    },
+    {
+      "field": "registration_date",
+      "accuracy": 1.0,
+      "attempted": 5,
+      "correct": 5,
+      "wrong": 0,
+      "missed": 0,
+      "fabricated": 0
+    },
+    {
+      "field": "registration_number",
+      "accuracy": 1.0,
+      "attempted": 5,
+      "correct": 5,
+      "wrong": 0,
+      "missed": 0,
+      "fabricated": 0
+    },
+    {
+      "field": "sub_registrar_office",
+      "accuracy": 1.0,
+      "attempted": 5,
+      "correct": 5,
+      "wrong": 0,
+      "missed": 0,
+      "fabricated": 0
+    },
+    {
+      "field": "seller_names",
+      "accuracy": 1.0,
+      "attempted": 5,
+      "correct": 5,
+      "wrong": 0,
+      "missed": 0,
+      "fabricated": 0
+    },
+    {
+      "field": "buyer_names",
+      "accuracy": 1.0,
+      "attempted": 5,
+      "correct": 5,
+      "wrong": 0,
+      "missed": 0,
+      "fabricated": 0
+    },
+    {
+      "field": "consideration_amount",
+      "accuracy": 1.0,
+      "attempted": 5,
+      "correct": 5,
+      "wrong": 0,
+      "missed": 0,
+      "fabricated": 0
+    },
+    {
+      "field": "consideration_in_words",
+      "accuracy": 1.0,
+      "attempted": 5,
+      "correct": 5,
+      "wrong": 0,
+      "missed": 0,
+      "fabricated": 0
+    },
+    {
+      "field": "stamp_duty_paid",
+      "accuracy": 1.0,
+      "attempted": 5,
+      "correct": 5,
+      "wrong": 0,
+      "missed": 0,
+      "fabricated": 0
+    }
+  ],
+  "documents": [
+    {
+      "document_id": "001-sale_deed",
+      "document_kind": "sale_deed",
+      "rendering": "text_pdf",
+      "accuracy": 1.0,
+      "scored_fields": 17,
+      "correct": 17,
+      "wrong": 0,
+      "missed": 0,
+      "fabricated": 0,
+      "expected_red_flag": null,
+      "red_flag_detected": false,
+      "red_flags_found": [],
+      "spurious_critical_flags": [],
+      "confidence": 1.0,
+      "requires_review": false,
+      "cost_usd": 0.0,
+      "latency_ms": 170057,
+      "prompt_tokens": 3212,
+      "completion_tokens": 2041,
+      "error": null,
+      "field_detail": [
+        {
+          "field": "execution_date",
+          "outcome": "correct"
+        },
+        {
+          "field": "registration_date",
+          "outcome": "correct"
+        },
+        {
+          "field": "registration_number",
+          "outcome": "correct"
+        },
+        {
+          "field": "sub_registrar_office",
+          "outcome": "correct"
+        },
+        {
+          "field": "seller_names",
+          "outcome": "correct"
+        },
+        {
+          "field": "buyer_names",
+          "outcome": "correct"
+        },
+        {
+          "field": "consideration_amount",
+          "outcome": "correct"
+        },
+        {
+          "field": "consideration_in_words",
+          "outcome": "correct"
+        },
+        {
+          "field": "stamp_duty_paid",
+          "outcome": "correct"
+        },
+        {
+          "field": "registration_fee",
+          "outcome": "correct"
+        },
+        {
+          "field": "market_value",
+          "outcome": "correct_abstention"
+        },
+        {
+          "field": "property_address",
+          "outcome": "correct"
+        },
+        {
+          "field": "plot_area_sqft",
+          "outcome": "correct"
+        },
+        {
+          "field": "built_up_area_sqft",
+          "outcome": "correct"
+        },
+        {
+          "field": "carpet_area_sqft",
+          "outcome": "correct"
+        },
+        {
+          "field": "survey_number",
+          "outcome": "correct"
+        },
+        {
+          "field": "possession_handed_over",
+          "outcome": "correct"
+        },
+        {
+          "field": "encumbrances_mentioned",
+          "outcome": "correct_abstention"
+        },
+        {
+          "field": "encumbrance_details",
+          "outcome": "correct_abstention"
+        },
+        {
+          "field": "witness_names",
+          "outcome": "correct"
+        }
+      ]
+    },
+    {
+      "document_id": "002-sale_deed",
+      "document_kind": "sale_deed",
+      "rendering": "scanned_image",
+      "accuracy": 0.9412,
+      "scored_fields": 17,
+      "correct": 16,
+      "wrong": 1,
+      "missed": 0,
+      "fabricated": 0,
+      "expected_red_flag": "registration_before_execution",
+      "red_flag_detected": true,
+      "red_flags_found": [
+        "registration_before_execution",
+        "built_up_exceeds_plot"
+      ],
+      "spurious_critical_flags": [],
+      "confidence": 1.0,
+      "requires_review": false,
+      "cost_usd": 0.0,
+      "latency_ms": 182139,
+      "prompt_tokens": 3131,
+      "completion_tokens": 1802,
+      "error": null,
+      "field_detail": [
+        {
+          "field": "execution_date",
+          "outcome": "correct"
+        },
+        {
+          "field": "registration_date",
+          "outcome": "correct"
+        },
+        {
+          "field": "registration_number",
+          "outcome": "correct"
+        },
+        {
+          "field": "sub_registrar_office",
+          "outcome": "correct"
+        },
+        {
+          "field": "seller_names",
+          "outcome": "correct"
+        },
+        {
+          "field": "buyer_names",
+          "outcome": "correct"
+        },
+        {
+          "field": "consideration_amount",
+          "outcome": "correct"
+        },
+        {
+          "field": "consideration_in_words",
+          "outcome": "correct"
+        },
+        {
+          "field": "stamp_duty_paid",
+          "outcome": "correct"
+        },
+        {
+          "field": "registration_fee",
+          "outcome": "correct"
+        },
+        {
+          "field": "market_value",
+          "outcome": "correct_abstention"
+        },
+        {
+          "field": "property_address",
+          "outcome": "wrong",
+          "expected": "Survey No. 279/12, Sector 76, Mumbai - 400053, Maharashtra",
+          "actual": "Sector 76, Mumbai - 400053, Maharashtra, bounded as follows: East by access road, West by Survey No. 21, North by open plot, South by adjoining building"
+        },
+        {
+          "field": "plot_area_sqft",
+          "outcome": "correct"
+        },
+        {
+          "field": "built_up_area_sqft",
+          "outcome": "correct"
+        },
+        {
+          "field": "carpet_area_sqft",
+          "outcome": "correct"
+        },
+        {
+          "field": "survey_number",
+          "outcome": "correct"
+        },
+        {
+          "field": "possession_handed_over",
+          "outcome": "correct"
+        },
+        {
+          "field": "encumbrances_mentioned",
+          "outcome": "correct_abstention"
+        },
+        {
+          "field": "encumbrance_details",
+          "outcome": "correct_abstention"
+        },
+        {
+          "field": "witness_names",
+          "outcome": "correct"
+        }
+      ]
+    },
+    {
+      "document_id": "003-sale_deed",
+      "document_kind": "sale_deed",
+      "rendering": "scanned_image",
+      "accuracy": 1.0,
+      "scored_fields": 17,
+      "correct": 17,
+      "wrong": 0,
+      "missed": 0,
+      "fabricated": 0,
+      "expected_red_flag": "carpet_exceeds_built_up",
+      "red_flag_detected": true,
+      "red_flags_found": [
+        "carpet_exceeds_built_up"
+      ],
+      "spurious_critical_flags": [],
+      "confidence": 0.4353,
+      "requires_review": true,
+      "cost_usd": 0.0,
+      "latency_ms": 192872,
+      "prompt_tokens": 3047,
+      "completion_tokens": 1434,
+      "error": null,
+      "field_detail": [
+        {
+          "field": "execution_date",
+          "outcome": "correct"
+        },
+        {
+          "field": "registration_date",
+          "outcome": "correct"
+        },
+        {
+          "field": "registration_number",
+          "outcome": "correct"
+        },
+        {
+          "field": "sub_registrar_office",
+          "outcome": "correct"
+        },
+        {
+          "field": "seller_names",
+          "outcome": "correct"
+        },
+        {
+          "field": "buyer_names",
+          "outcome": "correct"
+        },
+        {
+          "field": "consideration_amount",
+          "outcome": "correct"
+        },
+        {
+          "field": "consideration_in_words",
+          "outcome": "correct"
+        },
+        {
+          "field": "stamp_duty_paid",
+          "outcome": "correct"
+        },
+        {
+          "field": "registration_fee",
+          "outcome": "correct"
+        },
+        {
+          "field": "market_value",
+          "outcome": "correct_abstention"
+        },
+        {
+          "field": "property_address",
+          "outcome": "correct"
+        },
+        {
+          "field": "plot_area_sqft",
+          "outcome": "correct"
+        },
+        {
+          "field": "built_up_area_sqft",
+          "outcome": "correct"
+        },
+        {
+          "field": "carpet_area_sqft",
+          "outcome": "correct"
+        },
+        {
+          "field": "survey_number",
+          "outcome": "correct"
+        },
+        {
+          "field": "possession_handed_over",
+          "outcome": "correct"
+        },
+        {
+          "field": "encumbrances_mentioned",
+          "outcome": "correct_abstention"
+        },
+        {
+          "field": "encumbrance_details",
+          "outcome": "correct_abstention"
+        },
+        {
+          "field": "witness_names",
+          "outcome": "correct"
+        }
+      ]
+    },
+    {
+      "document_id": "004-sale_deed",
+      "document_kind": "sale_deed",
+      "rendering": "text_pdf",
+      "accuracy": 0.9444,
+      "scored_fields": 18,
+      "correct": 17,
+      "wrong": 0,
+      "missed": 0,
+      "fabricated": 1,
+      "expected_red_flag": null,
+      "red_flag_detected": false,
+      "red_flags_found": [
+        "built_up_exceeds_plot"
+      ],
+      "spurious_critical_flags": [],
+      "confidence": 0.9889,
+      "requires_review": false,
+      "cost_usd": 0.0,
+      "latency_ms": 212918,
+      "prompt_tokens": 3062,
+      "completion_tokens": 2441,
+      "error": null,
+      "field_detail": [
+        {
+          "field": "execution_date",
+          "outcome": "correct"
+        },
+        {
+          "field": "registration_date",
+          "outcome": "correct"
+        },
+        {
+          "field": "registration_number",
+          "outcome": "correct"
+        },
+        {
+          "field": "sub_registrar_office",
+          "outcome": "correct"
+        },
+        {
+          "field": "seller_names",
+          "outcome": "correct"
+        },
+        {
+          "field": "buyer_names",
+          "outcome": "correct"
+        },
+        {
+          "field": "consideration_amount",
+          "outcome": "correct"
+        },
+        {
+          "field": "consideration_in_words",
+          "outcome": "correct"
+        },
+        {
+          "field": "stamp_duty_paid",
+          "outcome": "correct"
+        },
+        {
+          "field": "registration_fee",
+          "outcome": "correct"
+        },
+        {
+          "field": "market_value",
+          "outcome": "correct_abstention"
+        },
+        {
+          "field": "property_address",
+          "outcome": "correct"
+        },
+        {
+          "field": "plot_area_sqft",
+          "outcome": "correct"
+        },
+        {
+          "field": "built_up_area_sqft",
+          "outcome": "correct"
+        },
+        {
+          "field": "carpet_area_sqft",
+          "outcome": "correct"
+        },
+        {
+          "field": "survey_number",
+          "outcome": "correct"
+        },
+        {
+          "field": "possession_handed_over",
+          "outcome": "correct"
+        },
+        {
+          "field": "encumbrances_mentioned",
+          "outcome": "fabricated",
+          "expected": null,
+          "actual": false
+        },
+        {
+          "field": "encumbrance_details",
+          "outcome": "correct_abstention"
+        },
+        {
+          "field": "witness_names",
+          "outcome": "correct"
+        }
+      ]
+    },
+    {
+      "document_id": "005-sale_deed",
+      "document_kind": "sale_deed",
+      "rendering": "scanned_image",
+      "accuracy": 1.0,
+      "scored_fields": 17,
+      "correct": 17,
+      "wrong": 0,
+      "missed": 0,
+      "fabricated": 0,
+      "expected_red_flag": null,
+      "red_flag_detected": false,
+      "red_flags_found": [],
+      "spurious_critical_flags": [],
+      "confidence": 0.4353,
+      "requires_review": true,
+      "cost_usd": 0.0,
+      "latency_ms": 148020,
+      "prompt_tokens": 3063,
+      "completion_tokens": 912,
+      "error": null,
+      "field_detail": [
+        {
+          "field": "execution_date",
+          "outcome": "correct"
+        },
+        {
+          "field": "registration_date",
+          "outcome": "correct"
+        },
+        {
+          "field": "registration_number",
+          "outcome": "correct"
+        },
+        {
+          "field": "sub_registrar_office",
+          "outcome": "correct"
+        },
+        {
+          "field": "seller_names",
+          "outcome": "correct"
+        },
+        {
+          "field": "buyer_names",
+          "outcome": "correct"
+        },
+        {
+          "field": "consideration_amount",
+          "outcome": "correct"
+        },
+        {
+          "field": "consideration_in_words",
+          "outcome": "correct"
+        },
+        {
+          "field": "stamp_duty_paid",
+          "outcome": "correct"
+        },
+        {
+          "field": "registration_fee",
+          "outcome": "correct"
+        },
+        {
+          "field": "market_value",
+          "outcome": "correct_abstention"
+        },
+        {
+          "field": "property_address",
+          "outcome": "correct"
+        },
+        {
+          "field": "plot_area_sqft",
+          "outcome": "correct"
+        },
+        {
+          "field": "built_up_area_sqft",
+          "outcome": "correct"
+        },
+        {
+          "field": "carpet_area_sqft",
+          "outcome": "correct"
+        },
+        {
+          "field": "survey_number",
+          "outcome": "correct"
+        },
+        {
+          "field": "possession_handed_over",
+          "outcome": "correct"
+        },
+        {
+          "field": "encumbrances_mentioned",
+          "outcome": "correct_abstention"
+        },
+        {
+          "field": "encumbrance_details",
+          "outcome": "correct_abstention"
+        },
+        {
+          "field": "witness_names",
+          "outcome": "correct"
+        }
+      ]
+    },
+    {
+      "document_id": "006-lease_agreement",
+      "document_kind": "lease_agreement",
+      "rendering": "scanned_image",
+      "accuracy": 0.9375,
+      "scored_fields": 16,
+      "correct": 15,
+      "wrong": 1,
+      "missed": 0,
+      "fabricated": 0,
+      "expected_red_flag": "lease_ends_before_it_starts",
+      "red_flag_detected": false,
+      "red_flags_found": [],
+      "spurious_critical_flags": [],
+      "confidence": 1.0,
+      "requires_review": false,
+      "cost_usd": 0.0,
+      "latency_ms": 125834,
+      "prompt_tokens": 2419,
+      "completion_tokens": 1253,
+      "error": null,
+      "field_detail": [
+        {
+          "field": "agreement_date",
+          "outcome": "correct"
+        },
+        {
+          "field": "lease_start_date",
+          "outcome": "correct"
+        },
+        {
+          "field": "lease_end_date",
+          "outcome": "wrong",
+          "expected": "2026-09-01",
+          "actual": "2028-09-01"
+        },
+        {
+          "field": "tenure_months",
+          "outcome": "correct"
+        },
+        {
+          "field": "lessor_names",
+          "outcome": "correct"
+        },
+        {
+          "field": "lessee_names",
+          "outcome": "correct"
+        },
+        {
+          "field": "monthly_rent",
+          "outcome": "correct"
+        },
+        {
+          "field": "security_deposit",
+          "outcome": "correct"
+        },
+        {
+          "field": "maintenance_charges",
+          "outcome": "correct"
+        },
+        {
+          "field": "rent_escalation_percent",
+          "outcome": "correct"
+        },
+        {
+          "field": "escalation_frequency_months",
+          "outcome": "correct"
+        },
+        {
+          "field": "lock_in_months",
+          "outcome": "correct"
+        },
+        {
+          "field": "notice_period_months",
+          "outcome": "correct"
+        },
+        {
+          "field": "property_address",
+          "outcome": "correct"
+        },
+        {
+          "field": "permitted_use",
+          "outcome": "correct"
+        },
+        {
+          "field": "is_registered",
+          "outcome": "correct"
+        },
+        {
+          "field": "registration_number",
+          "outcome": "correct_abstention"
+        }
+      ]
+    }
+  ]
+}

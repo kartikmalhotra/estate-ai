@@ -12,7 +12,6 @@ import uuid
 from typing import Any
 
 from sqlalchemy import (
-    DateTime,
     ForeignKey,
     Index,
     Integer,
@@ -24,7 +23,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, TenantScoped, TimestampMixin, UUIDPrimaryKeyMixin
-from app.db.types import JSONColumn, StringEnum
+from app.db.types import JSONColumn, StringEnum, UTCDateTime
 from app.models.enums import Channel, DeliveryStatus, TaskKind, TaskStatus
 
 
@@ -57,8 +56,8 @@ class Task(Base, UUIDPrimaryKeyMixin, TimestampMixin, TenantScoped):
         StringEnum(TaskStatus), default=TaskStatus.PENDING, nullable=False
     )
     title: Mapped[str] = mapped_column(String(240), nullable=False)
-    due_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), nullable=False)
-    completed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    due_at: Mapped[dt.datetime] = mapped_column(UTCDateTime(), nullable=False)
+    completed_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime())
 
     # Whether a human must do this, or the worker may act on it unattended.
     autonomous: Mapped[bool] = mapped_column(default=False, nullable=False)
@@ -102,6 +101,6 @@ class OutboundMessage(Base, UUIDPrimaryKeyMixin, TimestampMixin, TenantScoped):
     )
     provider: Mapped[str | None] = mapped_column(String(40))
     provider_message_id: Mapped[str | None] = mapped_column(String(128))
-    sent_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
-    delivered_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    sent_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime())
+    delivered_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime())
     failed_reason: Mapped[str | None] = mapped_column(Text)

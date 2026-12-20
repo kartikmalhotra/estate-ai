@@ -25,9 +25,25 @@ if config.config_file_name is not None:
 target_metadata = Base.metadata
 
 
+# Indexes created with raw SQL in a migration because SQLAlchemy cannot
+# express them: GIN with trigram operator classes, and pgvector's HNSW.
+# Autogenerate cannot see them in the model metadata, so without this it
+# proposes dropping them on every run.
+HAND_MANAGED_INDEXES = frozenset(
+    {
+        "ix_properties_search_document_trgm",
+        "ix_properties_locality_trgm",
+        "ix_leads_name_trgm",
+        "ix_properties_embedding_hnsw",
+    }
+)
+
+
 def _include_object(obj, name, type_, reflected, compare_to) -> bool:
     """Keep autogenerate from proposing drops for things we manage by hand."""
     if type_ == "table" and name in {"alembic_version"}:
+        return False
+    if type_ == "index" and name in HAND_MANAGED_INDEXES:
         return False
     return True
 
@@ -39,10 +55,13 @@ def _render_item(type_, obj, autogen_context) -> str | bool:
     autogenerate cannot reproduce. Its storage is plain text and the
     application enum does the validating, so emit the underlying type.
     """
-    from app.db.types import StringEnum
+    from app.db.types import StringEnum, UTCDateTime
 
     if type_ == "type" and isinstance(obj, StringEnum):
         return "sa.Text()"
+    if type_ == "type" and isinstance(obj, UTCDateTime):
+        # Same DDL as before the decorator existed, so no migration is needed.
+        return "sa.DateTime(timezone=True)"
     return False
 
 

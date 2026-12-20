@@ -14,7 +14,6 @@ from typing import Any
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
-    DateTime,
     Float,
     ForeignKey,
     Index,
@@ -26,7 +25,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, TenantScoped, TimestampMixin, UUIDPrimaryKeyMixin
-from app.db.types import JSONColumn, StringEnum
+from app.db.types import JSONColumn, StringEnum, UTCDateTime
 from app.models.enums import (
     FinancingMode,
     LeadSource,
@@ -93,15 +92,15 @@ class Lead(Base, UUIDPrimaryKeyMixin, TimestampMixin, TenantScoped):
     assigned_user_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
     )
-    assigned_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    assigned_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime())
     # Indian outreach rules make this non-optional in practice: no automated
     # follow-up goes out to a lead that has not opted in.
     consent_to_contact: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    consent_recorded_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    consent_recorded_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime())
     do_not_disturb: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     last_activity_at: Mapped[dt.datetime | None] = mapped_column(
-        DateTime(timezone=True), index=True
+        UTCDateTime(), index=True
     )
     lost_reason: Mapped[str | None] = mapped_column(String(240))
 

@@ -6,11 +6,11 @@ import datetime as dt
 import uuid
 from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Index, String, Text, UniqueConstraint, Uuid
+from sqlalchemy import Boolean, ForeignKey, Index, String, Text, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, TenantScoped, TimestampMixin, UUIDPrimaryKeyMixin
-from app.db.types import JSONColumn, StringEnum
+from app.db.types import JSONColumn, StringEnum, UTCDateTime
 from app.models.enums import OrgStatus, UserRole
 
 if TYPE_CHECKING:
@@ -70,11 +70,11 @@ class User(Base, UUIDPrimaryKeyMixin, TimestampMixin, TenantScoped):
         StringEnum(UserRole), default=UserRole.AGENT, nullable=False
     )
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    last_login_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    last_login_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime())
 
     # Bumped on password change or forced logout; access tokens issued before
     # this instant are rejected even though they have not expired.
-    tokens_valid_from: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    tokens_valid_from: Mapped[dt.datetime | None] = mapped_column(UTCDateTime())
 
     organization: Mapped[Organization] = relationship(back_populates="users")
 
@@ -95,9 +95,9 @@ class ApiKey(Base, UUIDPrimaryKeyMixin, TimestampMixin, TenantScoped):
     created_by_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
     )
-    last_used_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
-    expires_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
-    revoked_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    last_used_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime())
+    expires_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime())
+    revoked_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime())
 
     @property
     def is_usable(self) -> bool:

@@ -9,7 +9,6 @@ from typing import TYPE_CHECKING, Any
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
-    DateTime,
     ForeignKey,
     Index,
     Integer,
@@ -22,7 +21,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, TenantScoped, TimestampMixin, UUIDPrimaryKeyMixin
-from app.db.types import JSONColumn, StringEnum
+from app.db.types import JSONColumn, StringEnum, UTCDateTime
 from app.models.enums import AppointmentStatus, Channel
 
 if TYPE_CHECKING:
@@ -82,8 +81,8 @@ class Appointment(Base, UUIDPrimaryKeyMixin, TimestampMixin, TenantScoped):
         Uuid(as_uuid=True), ForeignKey("conversations.id", ondelete="SET NULL")
     )
 
-    starts_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), nullable=False)
-    ends_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    starts_at: Mapped[dt.datetime] = mapped_column(UTCDateTime(), nullable=False)
+    ends_at: Mapped[dt.datetime] = mapped_column(UTCDateTime(), nullable=False)
     status: Mapped[AppointmentStatus] = mapped_column(
         StringEnum(AppointmentStatus), default=AppointmentStatus.REQUESTED, nullable=False
     )
@@ -93,9 +92,9 @@ class Appointment(Base, UUIDPrimaryKeyMixin, TimestampMixin, TenantScoped):
     meeting_point: Mapped[str | None] = mapped_column(String(320))
     notes: Mapped[str] = mapped_column(Text, default="", nullable=False)
 
-    reminder_sent_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
-    confirmed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
-    cancelled_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    reminder_sent_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime())
+    confirmed_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime())
+    cancelled_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime())
     cancellation_reason: Mapped[str | None] = mapped_column(String(240))
     outcome: Mapped[dict[str, Any]] = mapped_column(JSONColumn(), default=dict, nullable=False)
 

@@ -88,6 +88,12 @@ Rules:
    read them that way, not as US dates. If ambiguous, note it.
 6. Names: as written, including honorifics, without correcting spelling.
 7. OCR text is noisy. Infer across a broken line, but never across a missing fact.
+8. Do not correct the document. If it states a lease running from 2028 to 2026, a
+   registration date before its execution date, or an area that contradicts another
+   clause, extract exactly what is written. Those contradictions are the defects a
+   buyer is paying us to find, and silently normalising them hides them. Reporting
+   a document as internally inconsistent is a correct answer; making it consistent
+   is not.
 
 Return a single JSON object and nothing else."""
 
