@@ -35,7 +35,7 @@ configuration change, not a code change.
 | Capability | State |
 |---|---|
 | Multi-tenant isolation, ORM-enforced **and** PostgreSQL RLS | Verified by 12 ORM tests, 18 HTTP tests and `scripts/verify_rls.py` |
-| Document AI: OCR → fields → red flags, with page-level evidence | 97% field accuracy on the labelled corpus |
+| Document AI: OCR → fields → red flags, with page-level evidence | 97% field accuracy on a six-document pilot; full 50-doc run outstanding |
 | Buyer assistant with mechanical grounding enforcement | Catches and refuses fabricated listings |
 | Lead qualification, scoring and site-visit booking | Conflict-free against real agent calendars |
 | Evals: accuracy, fabrication, red-flag recall, cost, latency | 50-document labelled corpus, gated in CI |
@@ -293,8 +293,9 @@ being held to the same accuracy.
 
 ### What the first run found
 
-The pilot reported 76% accuracy and a 15.7% fabrication rate. Three of the four
-causes were bugs in the harness, not the model:
+A six-document pilot run (`--limit 6`, against a self-hosted `qwen2.5:7b`)
+reported 76% accuracy and a 15.7% fabrication rate. Three of the four causes
+were bugs in the harness, not the model:
 
 | Finding | Cause |
 |---|---|
@@ -303,8 +304,11 @@ causes were bugs in the harness, not the model:
 | `long_lease_unregistered` false alarm | The generator emitted 24-month unregistered leases as "clean" — the rule was right and the corpus was wrong |
 | Reversed lease dates never flagged | **Real.** The model silently repaired a document that ran from 2028 to 2026, hiding the defect. The prompt now forbids correcting contradictions |
 
-After fixing the first three: **97.1% field accuracy, 0.85% fabrication, 0%
-false alarms**. A scoring tolerance bug was also caught here — a 0.5% relative
+After fixing the first three, the same six-document pilot reported **97.1%
+field accuracy, 0.85% fabrication and 0% false alarms**. That is a pilot
+figure on n=6, not a headline result: the full fifty-document run against a
+hosted model has not been completed, and the number here will be replaced with
+it rather than extrapolated from six. A scoring tolerance bug was also caught here — a 0.5% relative
 band on a ₹5 crore consideration waves through ₹2.5 lakh of error, so numeric
 comparison is now an absolute epsilon that only absorbs representation
 differences.
