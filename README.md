@@ -1,5 +1,8 @@
 # Estate AI
 
+[![CI](https://github.com/kartikmalhotra/estate-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/kartikmalhotra/estate-ai/actions/workflows/ci.yml)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
+
 A multi-tenant platform that gives a real estate brokerage four things: a
 buyer-facing assistant that can only describe listings that exist, document
 intelligence that reads sale deeds and RERA certificates into structured data
