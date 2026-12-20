@@ -18,18 +18,6 @@ from app.models.enums import DocumentKind
 SCHEMA_VERSION = "1"
 
 
-class FieldEvidence(BaseModel):
-    """Where one extracted value came from."""
-
-    model_config = ConfigDict(extra="ignore")
-
-    page: int | None = Field(default=None, description="1-based page number.")
-    quote: str | None = Field(default=None, max_length=400, description="Verbatim supporting text.")
-    confidence: float | None = Field(
-        default=None, ge=0.0, le=1.0, description="0 to 1, how clearly stated."
-    )
-
-
 class _Base(BaseModel):
     """Shared behaviour for every extraction schema."""
 

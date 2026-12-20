@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import datetime as dt
-import uuid
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -13,7 +12,6 @@ from app.models.enums import (
     PropertyStatus,
     PropertyType,
 )
-from app.schemas.common import Schema
 
 
 class PropertyMediaIn(BaseModel):
@@ -105,12 +103,6 @@ class PropertyUpdate(BaseModel):
     owner_phone: str | None = Field(default=None, max_length=32)
 
 
-class PropertyMediaOut(Schema):
-    kind: str
-    url: str
-    caption: str | None = None
-
-
 class PropertyOut(BaseModel):
     """The public shape. Owner contact details are added only for staff."""
 
@@ -148,27 +140,7 @@ class PropertyOut(BaseModel):
     listed_by_id: str | None = None
 
 
-class PropertySearchQuery(BaseModel):
-    city: str | None = None
-    locality: str | None = None
-    budget_min: float | None = Field(default=None, gt=0)
-    budget_max: float | None = Field(default=None, gt=0)
-    bedrooms_min: int | None = Field(default=None, ge=0, le=40)
-    property_type: PropertyType | None = None
-    listing_type: ListingType | None = None
-    min_area_sqft: float | None = Field(default=None, gt=0)
-    amenities: list[str] = Field(default_factory=list)
-    query: str | None = Field(
-        default=None, max_length=500, description="Free text, used for semantic ranking."
-    )
-    limit: int = Field(default=20, ge=1, le=50)
-
-
 class EmbedResponse(BaseModel):
     embedded: int
     skipped: int
     message: str
-
-
-class PropertyIdOut(BaseModel):
-    id: uuid.UUID

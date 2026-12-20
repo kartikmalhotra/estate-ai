@@ -20,7 +20,6 @@ from app.core.logging import get_logger
 from app.db.session import session_scope
 from app.llm.gateway import CallRecord
 from app.models import LLMCall
-from app.models.enums import LLMPurpose
 
 logger = get_logger(__name__)
 
@@ -247,7 +246,3 @@ async def recent_failures(db: AsyncSession, *, limit: int = 20) -> list[dict[str
         }
         for row in rows
     ]
-
-
-def known_purposes() -> list[str]:
-    return [str(p) for p in LLMPurpose]

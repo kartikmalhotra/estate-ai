@@ -21,13 +21,6 @@ class SlotOut(BaseModel):
     agent_name: str
 
 
-class AvailabilityQuery(BaseModel):
-    days: int = Field(default=7, ge=1, le=30)
-    duration_minutes: int | None = Field(default=None, ge=15, le=240)
-    agent_user_id: uuid.UUID | None = None
-    limit: int = Field(default=12, ge=1, le=50)
-
-
 class AppointmentCreate(BaseModel):
     lead_id: uuid.UUID
     starts_at: dt.datetime

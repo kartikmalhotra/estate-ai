@@ -106,12 +106,3 @@ class LeadDetail(BaseModel):
     lead: LeadOut
     activities: list[LeadActivityOut] = Field(default_factory=list)
     appointments: list[dict[str, Any]] = Field(default_factory=list)
-
-
-class LeadFilter(BaseModel):
-    status: LeadStatus | None = None
-    temperature: LeadTemperature | None = None
-    assigned_user_id: uuid.UUID | None = None
-    source: LeadSource | None = None
-    min_score: int | None = Field(default=None, ge=0, le=100)
-    search: str | None = Field(default=None, max_length=120)

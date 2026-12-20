@@ -103,9 +103,3 @@ class DocumentProcessingError(AppError):
     status_code = 422
     code = "document_unprocessable"
     message = "The document could not be processed."
-
-
-class UpstreamError(AppError):
-    status_code = 502
-    code = "upstream_error"
-    message = "A dependency of this service failed."

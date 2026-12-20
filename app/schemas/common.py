@@ -31,11 +31,6 @@ class Page(BaseModel, Generic[T]):
         return self.offset + len(self.items) < self.total
 
 
-class PageParams(BaseModel):
-    limit: int = Field(default=25, ge=1, le=100)
-    offset: int = Field(default=0, ge=0)
-
-
 class Message(BaseModel):
     """A plain acknowledgement where there is nothing else to return."""
 

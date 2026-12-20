@@ -32,15 +32,6 @@ class DocumentOut(Schema):
     created_at: dt.datetime
 
 
-class RedFlagOut(BaseModel):
-    code: str
-    severity: str
-    message: str
-    page: int | None = None
-    quote: str | None = None
-    source: str = "rule"
-
-
 class ExtractionOut(Schema):
     id: uuid.UUID
     document_id: uuid.UUID
@@ -87,10 +78,3 @@ class ReviewRequest(BaseModel):
     accept: bool = Field(
         default=True, description="True marks the document verified; false leaves it in review."
     )
-
-
-class DocumentFilter(BaseModel):
-    kind: DocumentKind | None = None
-    status: DocumentStatus | None = None
-    requires_review: bool | None = None
-    property_id: uuid.UUID | None = None
