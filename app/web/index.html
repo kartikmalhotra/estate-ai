@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f1">
+  <title>Haven — Find a place that feels like yours</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Haven home"><span class="brand-mark">h.</span><span>haven<span class="brand-dot">.</span></span></a>
+    <nav class="nav-links" aria-label="Main navigation"><a class="active" href="#discover">Discover</a><a href="#homes">Homes</a><a href="#how">How it works</a></nav>
+    <a class="top-cta" href="#assistant">Talk to an advisor <span>↗</span></a>
+    <button class="menu-toggle" aria-label="Toggle navigation">☰</button>
+  </header>
+
+  <main>
+    <section class="hero" id="discover">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> A better way to find home</div>
+        <h1>Find a place<br>that feels like <em>yours.</em></h1>
+        <p class="hero-subtitle">Good homes change everything. Tell us what matters to you, and we’ll help you find the one.</p>
+        <div class="hero-actions"><a class="button button-dark" href="#assistant">Find my home <span>↗</span></a><div class="social-proof"><div class="avatar-stack"><span>R</span><span>A</span><span>M</span></div><span><strong>1,200+</strong><br>happy home seekers</span></div></div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-image" role="img" aria-label="Sunlit modern home surrounded by greenery"></div>
+        <div class="hero-image-label"><span class="label-icon">⌂</span><span><strong>Somewhere to exhale.</strong><small>Let’s find your kind of place.</small></span><span class="label-arrow">↗</span></div>
+        <div class="sun-stamp">MADE<br>FOR<br>LIVING</div>
+        <div class="hero-scribble">the search<br>ends here <span>✳</span></div>
+      </div>
+      <div class="hero-bottom"><span>SCROLL TO EXPLORE</span><span class="scroll-line"></span><span>01 / 03</span></div>
+    </section>
+
+    <section class="search-section" id="assistant">
+      <div class="section-heading"><div><span class="section-kicker">YOUR SEARCH, YOUR WAY</span><h2>Let’s get you <em>home.</em></h2></div><p>No endless filters. Just tell us what you’re looking for.</p></div>
+      <div class="search-layout">
+        <div class="assistant-card">
+          <div class="assistant-head"><div class="agent-avatar">h<span>✦</span></div><div><strong>Your Haven advisor</strong><small><span class="online-dot"></span> Here to help</small></div><button class="more-button" aria-label="More options">···</button></div>
+          <div class="chat-body" id="chat-body" aria-live="polite"><div class="chat-message agent-message"><span class="message-avatar">h</span><div><p>Hi there! What does your next home look like? Share a city, budget, or anything you have in mind.</p><time>Just now</time></div></div><div class="suggestions"><button type="button" data-prompt="2 bedroom apartment in Pune under ₹1 crore">2 bed in Pune under ₹1 Cr</button><button type="button" data-prompt="Show me available homes">Browse all homes</button></div></div>
+          <form class="chat-form" id="chat-form"><input id="chat-input" name="message" autocomplete="off" placeholder="Tell us what you’re looking for…" aria-label="Tell us what you’re looking for"><button type="submit" aria-label="Send message">↑</button></form>
+          <div class="assistant-foot"><span>✦</span> Thoughtful matches, made for you</div>
+        </div>
+        <div class="results-panel" id="homes"><div class="results-head"><div><span class="section-kicker">A FEW PLACES TO START</span><h3 id="results-title">Places with potential</h3></div><button class="view-all" id="refresh-listings">Refresh listings <span>↻</span></button></div><div class="listing-grid" id="listing-grid"><div class="empty-state"><span>⌂</span><strong>Your next chapter starts here.</strong><p>Tell our advisor what you’re looking for to see matching places.</p></div></div></div>
+      </div>
+    </section>
+    <section class="closing" id="how"><div class="closing-flower">✳</div><span class="section-kicker">A LITTLE LESS SEARCH. A LOT MORE HOME.</span><h2>The right place is<br>out there. <em>Let’s find it.</em></h2><a class="button button-light" href="#assistant">Start a conversation <span>↗</span></a></section>
+  </main>
+  <footer><a class="brand footer-brand" href="/"><span class="brand-mark">h.</span><span>haven<span class="brand-dot">.</span></span></a><span>Made for the feeling of home.</span><span>© 2026 Haven Realty</span></footer>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+"""Estate AI application package."""
