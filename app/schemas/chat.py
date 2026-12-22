@@ -71,3 +71,10 @@ class QualifyResponse(ChatResponse):
     lead_status: str = ""
     missing_information: list[str] = Field(default_factory=list)
     appointment: dict[str, Any] | None = None
+
+
+class IntakeResponse(ChatResponse):
+    """An owner-intake turn. ``draft`` is the unpublished listing, if any."""
+
+    draft: dict[str, Any] | None = None
+    missing_information: list[str] = Field(default_factory=list)

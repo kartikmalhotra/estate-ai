@@ -197,6 +197,7 @@ class LLMPurpose(StrEnum):
 
     BUYER_ASSISTANT = "buyer_assistant"
     LEAD_QUALIFICATION = "lead_qualification"
+    LISTING_INTAKE = "listing_intake"
     DOCUMENT_EXTRACTION = "document_extraction"
     DOCUMENT_CLASSIFICATION = "document_classification"
     FOLLOW_UP_DRAFT = "follow_up_draft"

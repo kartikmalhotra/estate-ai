@@ -10,6 +10,7 @@ buyers expect by default.
 from __future__ import annotations
 
 import datetime as dt
+import statistics
 import uuid
 from dataclasses import dataclass, field
 from typing import Any
@@ -20,7 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
 from app.core.logging import get_logger
 from app.models import Property
-from app.models.enums import ListingType, PropertyStatus
+from app.models.enums import FurnishingStatus, ListingType, PropertyStatus, PropertyType
 from app.services.finance import format_inr
 
 logger = get_logger(__name__)
@@ -203,6 +204,212 @@ def build_search_document(listing: Property) -> str:
         listing.description or "",
     ]
     return " | ".join(part for part in bits if part).strip()
+
+
+# --- Owner intake drafts ---------------------------------------------------
+
+# Draft references carry a D so an unverified intake record is never mistaken
+# for live stock in an export, a WhatsApp message or a conversation.
+_DRAFT_INFIX = "D"
+
+# Below this there is no meaningful distribution to report, and quoting a
+# "market range" from one or two listings is worse than admitting we cannot say.
+MIN_COMPARABLES = 3
+
+
+def _city_prefix(city: str) -> str:
+    letters = "".join(ch for ch in city.upper() if ch.isalpha())
+    return letters[:3] or "GEN"
+
+
+def draft_title(
+    *,
+    bedrooms: int | None,
+    property_type: PropertyType,
+    locality: str | None,
+    city: str,
+) -> str:
+    """A provisional title, replaced by whoever verifies the listing."""
+    kind = str(property_type).replace("_", " ")
+    head = f"{bedrooms} BHK {kind}" if bedrooms else kind.capitalize()
+    return f"{head} in {locality or city}"[:240]
+
+
+async def next_draft_reference(db: AsyncSession, org_id: uuid.UUID, city: str) -> str:
+    """The next free draft code for this organisation, e.g. ``PUN-D004``.
+
+    The org filter is explicit rather than left to the ORM's tenant scoping,
+    because this scan exists to satisfy a per-org unique constraint and reading
+    one tenant's codes while writing another's row would be a silent collision.
+    """
+    prefix = f"{_city_prefix(city)}-{_DRAFT_INFIX}"
+    codes = await db.scalars(
+        select(Property.reference_code).where(
+            Property.org_id == org_id,
+            Property.reference_code.like(f"{prefix}%"),
+        )
+    )
+    highest = 0
+    for code in codes:
+        suffix = code[len(prefix) :]
+        if suffix.isdigit():
+            highest = max(highest, int(suffix))
+    return f"{prefix}{highest + 1:03d}"
+
+
+async def find_matching_draft(
+    db: AsyncSession,
+    org_id: uuid.UUID,
+    *,
+    city: str,
+    listing_type: ListingType,
+    price: float,
+    area_sqft: float,
+) -> Property | None:
+    """An existing draft that looks like the same property.
+
+    An owner repeating themselves, or a model calling the tool twice, must not
+    leave two drafts of one flat for a colleague to reconcile.
+    """
+    return await db.scalar(
+        select(Property).where(
+            Property.org_id == org_id,
+            Property.status == PropertyStatus.DRAFT,
+            Property.city.ilike(city.strip()),
+            Property.listing_type == listing_type,
+            Property.price == price,
+            Property.area_sqft == area_sqft,
+        )
+    )
+
+
+async def create_draft_listing(
+    db: AsyncSession,
+    org_id: uuid.UUID,
+    *,
+    city: str,
+    listing_type: ListingType,
+    property_type: PropertyType,
+    price: float,
+    area_sqft: float,
+    locality: str | None = None,
+    bedrooms: int = 0,
+    bathrooms: int = 0,
+    furnishing: FurnishingStatus = FurnishingStatus.UNFURNISHED,
+    description: str = "",
+    amenities: list[str] | None = None,
+    owner_name: str | None = None,
+    owner_phone: str | None = None,
+    listed_by_id: uuid.UUID | None = None,
+) -> tuple[Property, bool]:
+    """Record a property an owner wants to list, as an unpublished draft.
+
+    Returns the listing and whether it was newly created. The status is always
+    DRAFT: ``LISTABLE_STATUSES`` excludes it, so nothing recorded here can reach
+    a buyer until a human moves it on.
+    """
+    existing = await find_matching_draft(
+        db, org_id, city=city, listing_type=listing_type, price=price, area_sqft=area_sqft
+    )
+    if existing is not None:
+        return existing, False
+
+    listing = Property(
+        org_id=org_id,
+        reference_code=await next_draft_reference(db, org_id, city),
+        title=draft_title(
+            bedrooms=bedrooms, property_type=property_type, locality=locality, city=city
+        ),
+        description=description,
+        property_type=property_type,
+        listing_type=listing_type,
+        status=PropertyStatus.DRAFT,
+        price=price,
+        area_sqft=area_sqft,
+        bedrooms=bedrooms,
+        bathrooms=bathrooms,
+        furnishing=furnishing,
+        locality=locality,
+        city=city.strip(),
+        amenities=amenities or [],
+        proximity={},
+        owner_name=owner_name,
+        owner_phone=owner_phone,
+        listed_by_id=listed_by_id,
+        # Populate the collection up front. Serialising a listing reads its
+        # media, and on a row that has just been flushed that would be a lazy
+        # load — which raises under asyncio rather than returning the empty
+        # list it is bound to be.
+        media=[],
+    )
+    listing.search_document = build_search_document(listing)
+    db.add(listing)
+    await db.flush()
+    logger.info("property.draft_created", reference=listing.reference_code, city=listing.city)
+    return listing, True
+
+
+async def comparable_prices(
+    db: AsyncSession,
+    *,
+    city: str,
+    listing_type: ListingType,
+    property_type: PropertyType | None = None,
+    locality: str | None = None,
+    bedrooms: int | None = None,
+) -> dict[str, Any]:
+    """What comparable live listings are actually asking.
+
+    Deliberately returns a distribution and a count rather than a valuation:
+    the agency's own stock is not a valuation, and the owner is entitled to
+    know how thin the comparison is.
+    """
+    filters = PropertyFilters(
+        city=city,
+        localities=[locality] if locality else [],
+        property_types=[str(property_type)] if property_type else [],
+        listing_type=listing_type,
+        bedrooms_min=bedrooms,
+        bedrooms_max=bedrooms,
+    )
+    listings = await search_properties(db, filters, limit=MAX_RESULTS)
+
+    # Fall back to the whole city when a locality is too thin to say anything.
+    widened = False
+    if len(listings) < MIN_COMPARABLES and locality:
+        filters.localities = []
+        listings = await search_properties(db, filters, limit=MAX_RESULTS)
+        widened = True
+
+    prices = sorted(listing.price for listing in listings)
+    payload: dict[str, Any] = {
+        "comparables": len(prices),
+        "city": city,
+        "locality": None if widened else locality,
+        "widened_to_city": widened,
+        "listing_type": str(listing_type),
+        "bedrooms": bedrooms,
+    }
+    if len(prices) < MIN_COMPARABLES:
+        payload["enough_data"] = False
+        payload["note"] = (
+            f"Only {len(prices)} comparable listing(s) on our books. That is too few to "
+            "describe a range; say so rather than quoting a figure."
+        )
+        return payload
+
+    per_sqft = [listing.price / listing.area_sqft for listing in listings if listing.area_sqft > 0]
+    payload.update(
+        enough_data=True,
+        median=round(statistics.median(prices)),
+        median_display=format_inr(statistics.median(prices)),
+        low=round(prices[0]),
+        low_display=format_inr(prices[0]),
+        high=round(prices[-1]),
+        high_display=format_inr(prices[-1]),
+        median_per_sqft=round(statistics.median(per_sqft)) if per_sqft else None,
+    )
+    return payload
 
 
 def serialize_property(listing: Property, *, include_private: bool = False) -> dict[str, Any]:

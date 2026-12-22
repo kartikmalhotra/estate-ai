@@ -25,8 +25,13 @@ logger = get_logger(__name__)
 # Listing references look like PNQ-001, NOI-12, PNQ-R01.
 REFERENCE_PATTERN = re.compile(r"\b[A-Z]{2,5}-[A-Z0-9]{1,8}\b")
 
-# Tools that put real listing facts into the context.
-RETRIEVAL_TOOLS = frozenset({"search_listings", "get_listing_details", "compare_listings"})
+# Tools that put real listing facts into the context. ``price_guidance`` returns
+# aggregates rather than individual listings, but those aggregates are computed
+# from real rows, so an answer quoting them is as supported as one quoting a
+# search result.
+RETRIEVAL_TOOLS = frozenset(
+    {"search_listings", "get_listing_details", "compare_listings", "price_guidance"}
+)
 
 # Tools that compute figures. An answer quoting a loan amount after calling
 # one of these is grounded even though it retrieved no listing — the number

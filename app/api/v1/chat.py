@@ -3,7 +3,9 @@
 ``/v1/chat`` is the public buyer assistant: read-only, no lead record, usable
 with the widget's API key. ``/v1/chat/qualify`` additionally identifies the
 enquirer, records what they want and can book a visit, so it is the endpoint
-inbound channels (WhatsApp, voice) drive.
+inbound channels (WhatsApp, voice) drive. ``/v1/chat/intake`` faces the other
+side of the market: an owner listing a property, which leaves a draft for a
+colleague to verify.
 """
 
 from __future__ import annotations
@@ -14,6 +16,7 @@ from fastapi import APIRouter
 
 from app.agents.buyer_assistant import build_buyer_assistant, run_grounded
 from app.agents.lead_qualifier import build_lead_qualifier, run_qualifier_turn
+from app.agents.listing_intake import build_listing_intake, draft_from_turn, run_intake_turn
 from app.agents.tools.lead_tools import missing_signals
 from app.agents.tools.registry import ToolContext
 from app.api.deps import CurrentOrg, CurrentPrincipal, Db, Gateway, require_scope
@@ -30,6 +33,7 @@ from app.schemas.chat import (
     ChatResponse,
     ChatUsage,
     Citation,
+    IntakeResponse,
     QualifyRequest,
     QualifyResponse,
 )
@@ -221,6 +225,78 @@ async def qualify(
             if appointment is not None
             else None
         ),
+        usage=_usage(turn),
+    )
+
+
+@router.post(
+    "/intake",
+    response_model=IntakeResponse,
+    summary="Take down a property from its owner",
+)
+async def intake(
+    payload: ChatRequest,
+    principal: CurrentPrincipal,
+    org: CurrentOrg,
+    db: Db,
+    gateway: Gateway,
+) -> IntakeResponse:
+    """Record an owner's property as a draft listing.
+
+    Reachable with the widget key like the other two, because the agent cannot
+    publish: everything it writes is DRAFT, which ``LISTABLE_STATUSES`` excludes
+    from every buyer-facing read until a colleague moves it on.
+    """
+    await enforce(
+        f"intake:{principal.org_id}:{payload.session_ref or principal.label}",
+        settings.rate_limit_chat_per_minute,
+    )
+
+    conversation = await get_or_create_conversation(
+        db,
+        principal.org_id,
+        conversation_id=payload.conversation_id,
+        channel=payload.channel,
+        external_ref=payload.session_ref,
+    )
+
+    history = await load_history(db, conversation.id)
+    if not history and payload.history:
+        history = [LLMMessage(role=t.role, content=t.content) for t in payload.history]
+
+    await record_user_message(db, conversation, payload.message)
+    await db.flush()
+
+    agent = build_listing_intake(gateway, org)
+    turn, verdict = await run_intake_turn(
+        agent,
+        [*history, LLMMessage.user(payload.message)],
+        tool_context=ToolContext(
+            db=db,
+            org_id=principal.org_id,
+            conversation_id=conversation.id,
+            channel=str(payload.channel),
+            user_id=principal.user_id,
+        ),
+        call_context=CallContext(
+            purpose=LLMPurpose.LISTING_INTAKE, conversation_id=conversation.id
+        ),
+        known_references=await cited_references(db, conversation.id),
+    )
+
+    await record_assistant_turn(db, conversation, turn)
+    await db.commit()
+
+    recorded = draft_from_turn(turn)
+    return IntakeResponse(
+        message=turn.content,
+        conversation_id=conversation.id,
+        draft=recorded["draft"] if recorded else None,
+        missing_information=list(recorded["still_missing"]) if recorded else [],
+        citations=[Citation(**c.to_dict()) for c in turn.citations if c.kind == "listing"],
+        tools_used=turn.used_tools,
+        grounded=verdict.grounded,
+        handoff_requested=handoff_requested(turn),
         usage=_usage(turn),
     )
 
