@@ -412,6 +412,17 @@ async def comparable_prices(
     return payload
 
 
+def apply_description(listing: Property, description: str) -> None:
+    """Replace a listing's public copy.
+
+    The search document is rebuilt from it and the embedding marked stale,
+    because the text the vector was computed from has just changed.
+    """
+    listing.description = description.strip()
+    listing.search_document = build_search_document(listing)
+    listing.embedding_updated_at = None
+
+
 def serialize_property(listing: Property, *, include_private: bool = False) -> dict[str, Any]:
     """Shape a listing for API responses and tool output.
 

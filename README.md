@@ -12,6 +12,9 @@ agent calendars, and measurement of all of it.
 It runs on Claude or on a self-hosted model behind vLLM/Ollama. That is a
 configuration change, not a code change.
 
+For the full system design — every component, every strategy, and the reasoning
+behind each — see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ```
                           ┌─────────────────────────────┐
   buyer (web / WhatsApp)  │  buyer assistant            │

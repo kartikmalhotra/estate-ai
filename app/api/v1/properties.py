@@ -8,15 +8,18 @@ from typing import Annotated
 from fastapi import APIRouter, Query, status
 from sqlalchemy import func, select
 
+from app.agents.listing_enrichment import enrich_listing
 from app.api.deps import CurrentOrg, CurrentPrincipal, Db, Gateway, RequireAgent, RequireManager
 from app.core.config import settings
 from app.core.errors import ConflictError, NotFoundError
 from app.core.logging import get_logger
+from app.llm.gateway import CallContext
 from app.models import Property, PropertyMedia
-from app.models.enums import ListingType, PropertyStatus, PropertyType
+from app.models.enums import ListingType, LLMPurpose, PropertyStatus, PropertyType
 from app.schemas.common import Message, Page
 from app.schemas.property import (
     EmbedResponse,
+    EnrichmentOut,
     PropertyCreate,
     PropertyOut,
     PropertyUpdate,
@@ -24,6 +27,7 @@ from app.schemas.property import (
 from app.services.property_service import (
     LISTABLE_STATUSES,
     PropertyFilters,
+    apply_description,
     build_search_document,
     get_property,
     get_property_by_reference,
@@ -181,6 +185,61 @@ async def withdraw_property(property_id: uuid.UUID, principal: RequireManager, d
     listing.status = PropertyStatus.WITHDRAWN
     await db.commit()
     return Message(message=f"Listing {listing.reference_code} withdrawn.")
+
+
+@router.post(
+    "/{property_id}/enrich",
+    response_model=EnrichmentOut,
+    summary="Draft the public description for a listing",
+)
+async def enrich_property(
+    property_id: uuid.UUID,
+    principal: RequireAgent,
+    org: CurrentOrg,
+    db: Db,
+    gateway: Gateway,
+    apply: Annotated[
+        bool, Query(description="Save the description when it passes the checks.")
+    ] = True,
+) -> EnrichmentOut:
+    """Write a listing's description from its own facts.
+
+    Staff-triggered rather than automatic: this rewrites customer-facing copy,
+    and a draft that fails its checks is discarded rather than published, so
+    somebody should be there to see that happen.
+    """
+    listing = await get_property(db, property_id)
+    if listing is None:
+        raise NotFoundError("Listing not found.")
+
+    result = await enrich_listing(
+        gateway,
+        listing,
+        org_name=org.name,
+        call_context=CallContext(purpose=LLMPurpose.LISTING_ENRICHMENT),
+    )
+
+    applied = False
+    if result.accepted and apply:
+        apply_description(listing, result.description)
+        await db.commit()
+        applied = True
+        logger.info("property.description_enriched", reference=listing.reference_code)
+    elif not result.accepted:
+        logger.warning(
+            "property.enrichment_rejected",
+            reference=listing.reference_code,
+            problems=result.rejected_claims,
+        )
+
+    return EnrichmentOut(
+        reference_code=listing.reference_code,
+        accepted=result.accepted,
+        applied=applied,
+        description=result.description,
+        rejected_claims=result.rejected_claims,
+        attempts=result.attempts,
+    )
 
 
 @router.post(

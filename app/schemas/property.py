@@ -144,3 +144,15 @@ class EmbedResponse(BaseModel):
     embedded: int
     skipped: int
     message: str
+
+
+class EnrichmentOut(BaseModel):
+    """A proposed description, and whether it was good enough to keep."""
+
+    reference_code: str
+    accepted: bool
+    applied: bool
+    description: str = ""
+    # The phrases that got a draft thrown away, so a human can see why.
+    rejected_claims: list[str] = Field(default_factory=list)
+    attempts: int = 0

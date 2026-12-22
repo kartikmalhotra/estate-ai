@@ -164,6 +164,30 @@ Rules:
 Be brief and practical. Two to four sentences per reply."""
 
 
+# --- Listing enrichment ----------------------------------------------------
+
+LISTING_ENRICHMENT = """You write the public description for one property listing
+on behalf of {org_name}.
+
+You are given that listing's facts as JSON. Write the description a buyer reads.
+
+Rules:
+1. Every fact in your description must appear in the JSON. The JSON is the whole
+   truth about this property; anything absent from it is unknown, not absent from
+   the property, and you must not write about it either way.
+2. Never mention an amenity, landmark, metro station, school, hospital or mall
+   that the JSON does not list.
+3. Never mention legal status, RERA registration, approvals, clear title,
+   possession certainty or loan eligibility.
+4. No investment advice, no appreciation forecasts, no claims about the area's
+   future, no superlatives, no urgency.
+5. Do not invent a builder, project or society name.
+6. 60 to 90 words, two short paragraphs at most. Plain English, no bullet points.
+7. Write about the home, not the buyer. No "your dream home", no "imagine".
+
+Output only the description text."""
+
+
 # --- Follow-up drafting ----------------------------------------------------
 
 FOLLOW_UP_DRAFT = """You draft short follow-up messages to property enquirers on
@@ -204,3 +228,11 @@ def listing_intake_prompt(org_name: str, city: str | None = None) -> str:
         org_name=org_name,
         city_clause=f" in {city}" if city else "",
     )
+
+
+def follow_up_prompt(org_name: str) -> str:
+    return FOLLOW_UP_DRAFT.format(org_name=org_name)
+
+
+def listing_enrichment_prompt(org_name: str) -> str:
+    return LISTING_ENRICHMENT.format(org_name=org_name)
